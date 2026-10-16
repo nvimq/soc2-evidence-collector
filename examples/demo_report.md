@@ -4,11 +4,11 @@
 
 ## Executive Summary
 
-- **Bundle ID:** `soc2-3945ff5fd7da`
-- **Collected At:** 2026-10-16T19:22:24.090247+00:00
+- **Bundle ID:** `soc2-bfac9b5fc55c`
+- **Collected At:** 2026-10-16T19:25:48.477928+00:00
 - **Collector Version:** `0.1.0`
-- **Digital Signature:** Signed (Ed25519) - `facb6fefe0f3db9f...` (signed at 2026-10-16T19:22:24.091978+00:00)
-- **Bundle Digest:** `ad69e0e24d0f110e76988fb099848d316a303c29c99047c271e23ef62b95019f`
+- **Digital Signature:** Signed (Ed25519) - `f1e068ce09c46ac0...` (signed at 2026-10-16T19:25:48.479503+00:00)
+- **Bundle Digest:** `1684bdf5d1022011e1deb67cf42051aec444a8e4946556c7e1625ff25b7f89ef`
 
 | Metric | Count | Percentage |
 | :--- | :--- | :--- |
