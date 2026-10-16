@@ -130,7 +130,7 @@ collecting ... collected 50 items
 ```
 soc2-evidence-collector/
 ├── .editorconfig              # Editor indentation and line formatting settings
-├── .github/workflows/ci.yml   # CI workflow (actionlint-verified)
+├── .github/workflows/ci.yml   # CI: lint and test on push and pull request; demo and gitleaks only on manual dispatch
 ├── .gitignore                 # Excludes caches, virtual environments, output files, and keys
 ├── .gitleaks.toml             # Gitleaks rule configuration with fixture allowlists
 ├── .tool-versions             # Tool version pinning (python 3.11.16)
