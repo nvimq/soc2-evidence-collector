@@ -1,0 +1,128 @@
+# SOC 2 Trust Services Criteria (TSC 2017 / 2022) Mappings
+# Notice: Mapped by the implementation author for reference and continuous monitoring purposes.
+# This mapping does NOT constitute a formal auditor's opinion or legal compliance certification.
+
+controls:
+  CC6.1:
+    title: "Logical and Physical Access Controls - Authentication & Infrastructure Boundaries"
+    description: "The entity implements logical access security software, infrastructure, and architectures over protected information assets."
+    checks:
+      - id: "aws-iam-root-mfa"
+        collector: "aws"
+        title: "Root Account Multi-Factor Authentication"
+        remediation: "Enable hardware or virtual MFA on the AWS root account via IAM console."
+      - id: "aws-iam-root-access-keys"
+        collector: "aws"
+        title: "Root Account Access Keys Revoked"
+        remediation: "Delete root account access keys and use IAM roles or federated identities."
+      - id: "aws-iam-user-mfa"
+        collector: "aws"
+        title: "IAM Users Console MFA Enforced"
+        remediation: "Require all IAM users with console access to configure MFA."
+      - id: "aws-iam-password-policy"
+        collector: "aws"
+        title: "IAM Strong Password Policy Enforced"
+        remediation: "Configure IAM password policy: min length >= 14, require uppercase, lowercase, numbers, and symbols."
+
+  CC6.2:
+    title: "Access Credentials Lifecycle - Rotation & Deprovisioning"
+    description: "Prior to issuing credentials, the entity registers users; credentials are periodically rotated and inactive credentials removed."
+    checks:
+      - id: "aws-iam-key-rotation"
+        collector: "aws"
+        title: "IAM Access Keys Rotated within 90 Days"
+        remediation: "Rotate active IAM access keys older than 90 days or migrate to IAM roles."
+      - id: "aws-iam-unused-credentials"
+        collector: "aws"
+        title: "Unused IAM Credentials Deprovisioned"
+        remediation: "Disable or delete IAM user credentials unused for more than 90 days."
+
+  CC6.3:
+    title: "Least Privilege & Segregation of Duties - Code Changes & Approvals"
+    description: "Access to data, software, and systems is granted based on authorization and role-based segregation of duties."
+    checks:
+      - id: "gitlab-mr-approvals"
+        collector: "gitlab"
+        title: "Merge Request Mandatory Peer Approvals"
+        remediation: "Configure project merge request approvals requiring at least 1-2 independent approvals before merging."
+      - id: "gitlab-protected-branches"
+        collector: "gitlab"
+        title: "Default & Production Branch Protection"
+        remediation: "Protect default and release branches; prevent force pushes and restrict merge access."
+
+  CC6.6:
+    title: "Boundary Protection & Network Transport Security"
+    description: "The entity protects systems and network boundaries from unauthorized access, including enforcing encrypted transmission."
+    checks:
+      - id: "aws-s3-public-access-block"
+        collector: "aws"
+        title: "S3 Account & Bucket Public Access Block Enabled"
+        remediation: "Enable S3 Public Access Block at account level and for each S3 bucket."
+      - id: "aws-s3-tls-enforced"
+        collector: "aws"
+        title: "S3 Buckets Deny Insecure (Non-TLS/HTTP) Transport"
+        remediation: "Attach bucket policy explicitly denying s3:GetObject/PutObject when aws:SecureTransport is false."
+      - id: "aws-organizations-scp-enabled"
+        collector: "aws"
+        title: "AWS Organizations Service Control Policies (SCP) Active"
+        remediation: "Enable Service Control Policies in AWS Organizations to enforce account perimeter guards."
+
+  CC6.7:
+    title: "Data Protection at Rest & Cryptographic Key Management"
+    description: "The entity protects data in storage using encryption and approved key management systems."
+    checks:
+      - id: "aws-s3-default-encryption"
+        collector: "aws"
+        title: "S3 Bucket Default Encryption Enabled"
+        remediation: "Enable SSE-S3 or SSE-KMS default encryption on all S3 buckets."
+      - id: "aws-s3-versioning"
+        collector: "aws"
+        title: "S3 Bucket Object Versioning Enabled"
+        remediation: "Enable bucket versioning to protect against unintended overwrite or deletion."
+      - id: "aws-cloudtrail-kms"
+        collector: "aws"
+        title: "CloudTrail Log Files Encrypted with Customer Managed KMS Key"
+        remediation: "Specify a customer-managed AWS KMS CMK for CloudTrail trail encryption."
+
+  CC7.1:
+    title: "Continuous Configuration Monitoring & Infrastructure Inventory"
+    description: "The entity monitors infrastructure configuration changes and detects unauthorized deviations."
+    checks:
+      - id: "aws-config-recorder-active"
+        collector: "aws"
+        title: "AWS Config Recording & Delivery Channel Active"
+        remediation: "Start AWS Config configuration recorder and configure S3 delivery channel."
+
+  CC7.2:
+    title: "Security Event Logging & Audit Log Integrity"
+    description: "The entity generates security audit logs, monitors events, and ensures log integrity across multi-region infrastructure."
+    checks:
+      - id: "aws-cloudtrail-enabled"
+        collector: "aws"
+        title: "AWS CloudTrail Multi-Region Trail Exists"
+        remediation: "Create a CloudTrail trail capturing management events across all regions."
+      - id: "aws-cloudtrail-logging-active"
+        collector: "aws"
+        title: "CloudTrail Trail Actively Recording Events"
+        remediation: "Start logging on the CloudTrail trail."
+      - id: "aws-cloudtrail-log-validation"
+        collector: "aws"
+        title: "CloudTrail Log File Integrity Validation Enabled"
+        remediation: "Enable log file validation on CloudTrail trail for digest generation."
+
+  CC8.1:
+    title: "Change Management, CI/CD Pipeline Gates & Deployment Integrity"
+    description: "The entity authorizes, tests, and validates software and infrastructure changes prior to implementation."
+    checks:
+      - id: "gitlab-pipeline-success-required"
+        collector: "gitlab"
+        title: "Merge Requests Require Successful CI Pipelines"
+        remediation: "Enable 'Pipelines must succeed' in GitLab project merge request settings."
+      - id: "gitlab-ci-variables-protected"
+        collector: "gitlab"
+        title: "Sensitive CI/CD Variables Marked Protected and Masked"
+        remediation: "Set sensitive CI variables to protected and masked so they are not leaked in feature branches."
+      - id: "gitlab-job-token-scope"
+        collector: "gitlab"
+        title: "CI/CD Inbound Job Token Scope Restricted"
+        remediation: "Enable CI_JOB_TOKEN allowlist restriction in GitLab project CI/CD settings."

@@ -1,0 +1,120 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/reference-implementations/soc2-evidence-collector/docs/bundle-schema.json",
+  "title": "SOC2EvidenceBundle",
+  "description": "Schema for verifiable SOC 2 continuous-compliance evidence bundles",
+  "type": "object",
+  "required": [
+    "bundle_id",
+    "collected_at",
+    "collector_version",
+    "environment",
+    "items",
+    "summary",
+    "bundle_digest"
+  ],
+  "properties": {
+    "bundle_id": {
+      "type": "string",
+      "description": "Unique identifier for this collection run"
+    },
+    "collected_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "UTC timestamp of collection"
+    },
+    "collector_version": {
+      "type": "string",
+      "description": "Version of soc2-evidence collector"
+    },
+    "environment": {
+      "type": "object",
+      "description": "Target environment metadata (AWS account, GitLab project, etc.)"
+    },
+    "items": {
+      "type": "array",
+      "description": "List of evaluated compliance checks",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "framework_control",
+          "status",
+          "observed_data",
+          "timestamp",
+          "item_digest"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "framework_control": {
+            "type": "string",
+            "pattern": "^CC[0-9]\\.[0-9]$"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["pass", "fail", "not_collectable", "error"]
+          },
+          "observed_data": {
+            "type": "object"
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "remediation": {
+            "type": "string"
+          },
+          "reason": {
+            "type": ["string", "null"]
+          },
+          "item_digest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "required": ["total", "passed", "failed", "not_collectable", "error"],
+      "properties": {
+        "total": { "type": "integer", "minimum": 0 },
+        "passed": { "type": "integer", "minimum": 0 },
+        "failed": { "type": "integer", "minimum": 0 },
+        "not_collectable": { "type": "integer", "minimum": 0 },
+        "error": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "bundle_digest": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "signature": {
+      "type": ["object", "null"],
+      "required": ["algorithm", "public_key_fingerprint", "signature_base64", "signed_at"],
+      "properties": {
+        "algorithm": {
+          "type": "string",
+          "enum": ["Ed25519"]
+        },
+        "public_key_fingerprint": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "signature_base64": {
+          "type": "string"
+        },
+        "signed_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    }
+  }
+}
