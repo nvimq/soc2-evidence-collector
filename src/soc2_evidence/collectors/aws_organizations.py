@@ -64,7 +64,7 @@ class AwsOrganizationsCollector(BaseCollector):
                         break
 
             # List SCPs
-            policies_resp = self.client.list_policies(FilterType="SERVICE_CONTROL_POLICY")
+            policies_resp = self.client.list_policies(Filter="SERVICE_CONTROL_POLICY")
             policies = policies_resp.get("Policies", [])
             policy_names = [p.get("Name") for p in policies]
 
