@@ -1,52 +1,43 @@
 # SOC 2 Continuous Compliance Evidence Collector
 
-> **Reference implementation, not client code.**
+> Reference implementation, not client code. Built with an AI assistant, reviewed by the author.
 
-A CLI and Python framework for automated continuous-compliance evidence collection, deterministic canonical serialization, Ed25519 cryptographic signing, and tamper detection across AWS and GitLab environments.
+Automates continuous SOC 2 evidence collection across AWS and GitLab environments with deterministic canonical JSON serialization, two-tier SHA-256 digest trees, and Ed25519 asymmetric cryptographic signing to eliminate reliance on manual screenshots and spreadsheets.
 
----
+GitLab API fixtures are hand-authored, AWS APIs are simulated locally via Moto, and all mappings to SOC 2 criteria are the author's reading, not an auditor's opinion.
 
-## Problem Statement
+## What This Proves
 
-Traditional SOC 2 audits (Type 1 and Type 2) rely heavily on manual screenshots, disparate PDF exports, and spreadsheets. This approach suffers from three critical vulnerabilities:
-1. **Lack of Authenticity & Non-Repudiation:** Screenshots and spreadsheets can be trivially doctored or falsified.
-2. **Point-in-Time Staleness (TOCTOU):** Manual evidence captured once a year provides zero assurance regarding configuration drift or security posture between audits.
-3. **High Operational Drag:** Engineering teams spend dozens of hours manually assembling configuration proof across IAM, S3, CloudTrail, Config, and CI/CD pipelines.
-
-`soc2-evidence-collector` transforms compliance into code:
-- Evaluates **21 continuous-compliance checks** mapped to SOC 2 Trust Services Criteria (CC6.1, CC6.2, CC6.3, CC6.6, CC6.7, CC7.1, CC7.2, CC8.1).
-- Captures raw configuration facts into a deterministic, canonical JSON bundle.
-- Hashes each check independently (SHA-256) and signs the bundle manifest using **Ed25519 asymmetric cryptography**.
-- Provides instant cryptographic tamper detection (`soc2-evidence verify`) that catches any modified byte in check results or raw observed data.
-- Generates auditor-ready Markdown and standalone offline HTML reports.
-
----
+- Cryptographic tamper detection: Any modification to a check status or observed payload invalidates the item digest and top-level bundle digest (backed by test `tests/test_crypto.py::test_tamper_detection_in_check_status` and demo step `6. Demonstrating Tamper Detection`).
+- Deterministic canonical serialization: RFC 8785 canonical JSON sorting and compact delimiters yield bit-for-bit identical hashes across runs and platforms (backed by test `tests/test_schema.py::test_bundle_schema_validation` and demo step `3. Collecting Compliance Evidence`).
+- Cross-platform policy evaluation: IAM, S3, CloudTrail, Config, Organizations, and GitLab repository configurations evaluate into structured pass, fail, or not-collectable outcomes (backed by tests `tests/test_aws_iam.py::test_collect_all_iam_items`, `tests/test_gitlab.py::test_gitlab_compliant_project`, and demo step `8. Evaluated Checks & Compliance Summary Table`).
+- Full evidence lifecycle: Cryptographic key generation, evidence collection, bundle signing, signature verification, and report rendering run as an integrated workflow (backed by test `tests/test_cli.py::test_cli_collect_sign_verify_report_pipeline` and demo step `5. Cryptographic Bundle Verification`).
 
 ## Architecture
 
 ```mermaid
 flowchart TD
-    subgraph DataSources["Target Infrastructure & APIs"]
-        AWS["AWS Services (boto3)<br/>IAM • S3 • CloudTrail • Config • Organizations"]
-        GL["GitLab REST API v4 (httpx)<br/>MR Approvals • Protected Branches • Pipeline Gates • CI Vars"]
+    subgraph DataSources["Target Infrastructure and APIs"]
+        AWS["AWS Services (boto3)<br/>IAM, S3, CloudTrail, Config, Organizations (Moto)"]
+        GL["GitLab REST API v4 (httpx)<br/>Approvals, Branches, CI Variables (Mock)"]
     end
 
     subgraph CollectorEngine["soc2-evidence Core Engine"]
-        Collectors["Collectors (BaseCollector)<br/>AwsIamCollector, AwsS3Collector, AwsCloudTrailCollector,<br/>AwsConfigCollector, AwsOrganizationsCollector, GitLabCollector"]
+        Collectors["Collectors (BaseCollector)<br/>AwsIam, AwsS3, AwsCloudTrail,<br/>AwsConfig, AwsOrganizations, GitLab"]
         Canonical["Deterministic Canonical Serialization<br/>Lexicographical Sort, Compact Delimiters, UTF-8"]
-        HashTree["Two-Tier SHA-256 Digest Tree<br/>Item Digest = H(Item)<br/>Bundle Digest = H(Metadata || [Item Digests])"]
+        HashTree["Two-Tier SHA-256 Digest Tree<br/>Item Digest = H(Item)<br/>Bundle Digest = H(Metadata || Item Digests)"]
     end
 
     subgraph SecurityLayer["Cryptographic Attestation"]
         Keygen["soc2-evidence keygen<br/>Ed25519 Private/Public Keypair"]
         Sign["soc2-evidence sign<br/>Ed25519 Sign(bundle_digest)"]
-        Verify["soc2-evidence verify<br/>Tamper Detection & Signature Verification"]
+        Verify["soc2-evidence verify<br/>Tamper Detection and Signature Verification"]
     end
 
     subgraph Delivery["Audit Deliverables"]
         SignedBundle["Signed Evidence Bundle JSON<br/>(bundle.json)"]
-        MarkdownReport["Executive Markdown Report<br/>(report.md)"]
-        HTMLReport["Standalone Interactive HTML<br/>(report.html)"]
+        MarkdownReport["Markdown Report<br/>(report.md)"]
+        HTMLReport["Standalone HTML Report<br/>(report.html)"]
     end
 
     AWS --> Collectors
@@ -61,221 +52,151 @@ flowchart TD
     SignedBundle --> HTMLReport
 ```
 
----
-
 ## Quickstart
 
 ### Prerequisites
-- Python 3.11+ (tested on Python 3.11.16 / 3.14 on macOS arm64 / Linux x86_64)
-- `uv` (recommended) or standard `python3 -m venv` / `pip`
-- `make`
 
-### Installation & Test Execution
+Run prerequisite validation with:
 
 ```bash
-# Clone and enter repo
-cd soc2-evidence-collector
+make prereqs
+```
 
-# Run test suite with pytest & coverage
+Prerequisites checked by `scripts/check-prereqs.sh`:
+- Python 3.11+
+- `uv` (recommended) or `pip`
+- `ruff`
+- `yamllint`
+- `shellcheck`
+- `actionlint`
+- `gitleaks`
+
+### Running the Demo
+
+The end-to-end demo starts an in-process Moto server seeded with mixed compliance states, starts a local GitLab fixture replay server, collects evidence, signs the bundle, verifies integrity, tests tamper detection, and renders reports.
+
+By default, `make demo` writes to `out/` and leaves tracked sample files untouched. To refresh the committed artifacts in `examples/`, run with `REFRESH_EXAMPLES=1`:
+
+```bash
+REFRESH_EXAMPLES=1 make demo
+```
+
+Expected output snippet:
+
+```
+======================================================================
+5. Cryptographic Bundle Verification (Positive Test)
+======================================================================
+[+] VERIFICATION SUCCESS: Bundle is authentic and untampered.
+    Bundle ID:    soc2-bc1eea9e2529
+    Digest:       3f4c80f5c5990a4a7c493e576b5defec340addd6d958e5bf011f9eea62cb1e7f
+    Signed At:    2026-10-16T20:46:50.613350+00:00
+
+======================================================================
+6. Demonstrating Tamper Detection (Negative Test)
+======================================================================
+[*] Creating tampered copy of signed evidence bundle...
+[*] Tampering check 'aws-iam-user-mfa': changing status 'fail' -> 'pass'
+[*] Running 'soc2-evidence verify' against tampered bundle...
+[!] TAMPER DETECTED / VERIFICATION FAILURE:
+    Reason: Tamper detected in bundle content: Item at index 2 ('aws-iam-user-mfa') digest mismatch: recorded=25d4fcbcec59d98fa208267149e5291e5cb7f337972ec4cd400edd800b28c709, computed=f643973a771866cc0c047e93dd1e78e16b740949e930a874da6930ef0c13ec5a
+[+] SUCCESS: Tamper was successfully detected and rejected!
+```
+
+### Running Tests
+
+Run unit, integration, and coverage tests:
+
+```bash
 make test
-
-# Run end-to-end self-contained demo
-make demo
 ```
 
----
+Expected output snippet:
 
-## Command-Line Interface (CLI)
-
-The package installs the `soc2-evidence` entrypoint.
-
-### 1. Generate Ed25519 Signing Keys
-```bash
-soc2-evidence keygen --out-key out/audit_key.pem --out-pub out/audit_pub.pem
 ```
-Generates an Ed25519 private key (saved with restricted `0600` permissions) and public key PEM, printing the SHA-256 public key fingerprint.
-
-### 2. Collect Evidence
-```bash
-# Collect from AWS and GitLab (defaults)
-soc2-evidence collect \
-  --aws-region us-east-1 \
-  --gitlab-url https://gitlab.example.local \
-  --gitlab-project-id 101 \
-  --output out/bundle.json
-
-# Or collect and sign in a single step
-soc2-evidence collect \
-  --aws-region us-east-1 \
-  --sign-key out/audit_key.pem \
-  --output out/signed_bundle.json
+============================= test session starts ==============================
+platform darwin -- Python 3.11.16, pytest-9.1.1, pluggy-1.7.0 -- /Users/nvimq/personal-projects/devsecops/soc2-evidence-collector/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /Users/nvimq/personal-projects/devsecops/soc2-evidence-collector
+configfile: pyproject.toml
+plugins: cov-7.1.0, anyio-4.15.1
+collecting ... collected 50 items
+...
+============================== 50 passed in 9.53s ==============================
 ```
 
-### 3. Sign Evidence Bundle
-```bash
-soc2-evidence sign out/bundle.json --key out/audit_key.pem --out out/signed_bundle.json
-```
-
-### 4. Verify Authenticity & Detect Tampering
-```bash
-# Verify untampered bundle
-soc2-evidence verify out/signed_bundle.json --pubkey out/audit_pub.pem
-# Output: [+] VERIFICATION SUCCESS: Bundle is authentic and untampered.
-
-# If any byte in check status or observed data is altered:
-# Output: [!] TAMPER DETECTED / VERIFICATION FAILURE:
-#         Reason: Tamper detected in bundle content: Item at index 2 ('aws-iam-user-mfa') digest mismatch
-```
-
-### 5. Render Compliance Reports
-```bash
-soc2-evidence report out/signed_bundle.json -o out/report.md --html out/report.html
-```
-
----
-
-## SOC 2 Control Mapping Summary
-
-Mapped to AICPA SOC 2 2017 / 2022 Trust Services Criteria (Common Criteria):
-
-| Control | Criteria Title | Check IDs | Description |
-| :--- | :--- | :--- | :--- |
-| **CC6.1** | Logical Access Controls | `aws-iam-root-mfa`<br/>`aws-iam-root-access-keys`<br/>`aws-iam-user-mfa`<br/>`aws-iam-password-policy` | Evaluates root MFA, absence of root access keys, user MFA enforcement, and strong password complexity (min 14 chars, symbols, numbers, upper/lower). |
-| **CC6.2** | Credential Management | `aws-iam-key-rotation`<br/>`aws-iam-unused-credentials` | Flags active access keys older than 90 days and credentials unused for >90 days via IAM credential report. |
-| **CC6.3** | Least Privilege & Review | `gitlab-mr-approvals`<br/>`gitlab-protected-branches` | Verifies mandatory peer approvals (min 1), reset on push, and protected default branch with force push disabled. |
-| **CC6.6** | Boundary & Transport Security | `aws-s3-public-access-block`<br/>`aws-s3-tls-enforced`<br/>`aws-organizations-scp-enabled` | Verifies full S3 Public Access Block, bucket policy denying non-TLS (`aws:SecureTransport: false`), and Organizations SCP. |
-| **CC6.7** | Data Protection at Rest | `aws-s3-default-encryption`<br/>`aws-s3-versioning`<br/>`aws-cloudtrail-kms` | Verifies default SSE-S3/KMS encryption on all buckets, object versioning, and customer-managed KMS key for CloudTrail. |
-| **CC7.1** | Configuration Monitoring | `aws-config-recorder-active` | Ensures AWS Config configuration recorder is actively recording and an S3 delivery channel is configured. |
-| **CC7.2** | Security Event Logging | `aws-cloudtrail-enabled`<br/>`aws-cloudtrail-logging-active`<br/>`aws-cloudtrail-log-validation` | Verifies multi-region CloudTrail trail, active logging status, and log file digest integrity validation. |
-| **CC8.1** | Change Management Gates | `gitlab-pipeline-success-required`<br/>`gitlab-ci-variables-protected`<br/>`gitlab-job-token-scope` | Enforces required CI pipeline success before merge, protected/masked CI secrets, and restricted inbound job token scope. |
-
-*Detailed mapping specifications, data sources, and remediation steps are in [docs/control-mapping.md](docs/control-mapping.md).*
-
----
-
-## What It Proves & Honest Limitations
-
-### What It Proves
-1. **Cryptographic Integrity & Tamper Proofing:** An adversary cannot flip a finding from `fail` to `pass` or alter observed configuration without breaking the two-tier digest chain or the Ed25519 signature.
-2. **Exact Reproducibility:** Serializing with RFC 8785 canonical JSON principles ensures bit-for-bit identical hashes across all platforms.
-3. **Automated Evidence Collection:** Proves that configuration controls across IAM, S3, CloudTrail, Config, and GitLab were evaluated against deterministic heuristics.
-
-### Honest Limitations
-1. **Not a Formal Audit Opinion:** Automated scripts cannot replace an accredited CPA / AICPA auditor's assessment of operational controls, human policies, or background checks.
-2. **Time-of-Check vs. Time-of-Use (TOCTOU):** The evidence proves configuration state at the collection timestamp. Running periodic jobs (e.g. daily GitHub Actions) reduces the window but does not eliminate it.
-3. **Upstream Provider Trust Boundary:** The collector assumes the authenticity of responses from AWS and GitLab endpoints.
-4. **Key Management:** The signature proves possession of the private key. In production environments, keys should be protected via AWS KMS, HashiCorp Vault, or hardware tokens.
-5. **Standalone Account Constraints:** In standalone AWS accounts where AWS Organizations is not configured, Organizations checks are reported as `not_collectable` with clear explanatory reasons rather than faking compliance.
-
-*Full security analysis available in [docs/threat-model.md](docs/threat-model.md).*
-
----
-
-## Repository Structure
+## Repo Layout
 
 ```
 soc2-evidence-collector/
-├── .github/workflows/ci.yml       # GitHub Actions workflow (test, demo, verify, gitleaks)
-├── .gitignore                     # Covers .env, *.pem, *.key, out/, caches
-├── .gitleaks.toml                 # Gitleaks config with allowlists for test fixtures
-├── LICENSE                        # MIT License (2026 Contributors)
-├── Makefile                       # Targets: help, venv, test, demo, clean, verify
-├── README.md                      # Architecture, usage, and verified STATUS
-├── controls.yaml                  # Machine-readable SOC 2 TSC control definitions
-├── docs/
-│   ├── bundle-schema.json         # JSON Schema for verifiable evidence bundles
-│   ├── control-mapping.md         # Full mapping table to SOC 2 CC6.1 - CC8.1
-│   ├── design-notes.md            # Architectural decisions & design notes
-│   └── threat-model.md            # Threat model, cryptographic guarantees & limitations
-├── examples/                      # Sample demo artifacts (fake data, no private keys); refresh with REFRESH_EXAMPLES=1 make demo
-│   ├── demo_bundle.json
-│   ├── demo_signed_bundle.json
-│   ├── demo_pubkey.pem
-│   ├── demo_report.md
-│   └── demo_report.html
-├── pyproject.toml                 # Hatchling build specification & dependencies
+├── .editorconfig              # Editor indentation and line formatting settings
+├── .github/workflows/ci.yml   # CI workflow (actionlint-verified)
+├── .gitignore                 # Excludes caches, virtual environments, output files, and keys
+├── .gitleaks.toml             # Gitleaks rule configuration with fixture allowlists
+├── .tool-versions             # Tool version pinning (python 3.11.16)
+├── .yamllint                  # Yamllint configuration with relaxed line length
+├── controls.yaml              # Control definitions mapped to SOC 2 TSC criteria
+├── docs/                      # Architecture, control mapping, schema, and threat model
+│   ├── ARCHITECTURE.md        # Architectural design and collector extension guide
+│   ├── bundle-schema.json     # JSON Schema for evidence bundles
+│   ├── control-mapping.md     # Mapping from technical checks to SOC 2 CC6.1 - CC8.1
+│   └── threat-model.md        # Threat model, cryptographic bounds, and limitations
+├── examples/                  # Tracked sample artifacts (refreshed via REFRESH_EXAMPLES=1 make demo)
+├── LICENSE                    # MIT License
+├── Makefile                   # Targets: help, prereqs, venv, install, test, demo, lint, clean, verify
+├── pyproject.toml             # Python package definition and tool configuration (hatchling, ruff, pytest)
+├── README.md                  # Project overview, quickstart, and status
 ├── scripts/
-│   └── run_demo.py                # Standalone end-to-end demo runner
-├── src/
-│   └── soc2_evidence/
-│       ├── __init__.py
-│       ├── cli.py                 # Click CLI implementation
-│       ├── collectors/
-│       │   ├── aws_cloudtrail.py
-│       │   ├── aws_config.py
-│       │   ├── aws_iam.py
-│       │   ├── aws_organizations.py
-│       │   ├── aws_s3.py
-│       │   ├── base.py
-│       │   └── gitlab.py
-│       ├── crypto.py              # Ed25519 signing, verification & key generation
-│       ├── models.py              # Pydantic models & canonical hashing
-│       ├── reporter.py            # Markdown & standalone HTML report generator
-│       └── server/
-│           ├── gitlab_mock.py     # Threaded local GitLab v4 fixture replay server
-│           └── moto_runner.py     # In-process seeded Moto server
-└── tests/
-    ├── conftest.py                # Mock credentials isolation
-    ├── fixtures/gitlab/           # Hand-authored GitLab v4 API response fixtures
-    ├── test_aws_cloudtrail.py
-    ├── test_aws_config.py
-    ├── test_aws_iam.py
-    ├── test_aws_organizations.py
-    ├── test_aws_s3.py
-    ├── test_cli.py
-    ├── test_crypto.py
-    ├── test_gitlab.py
-    ├── test_moto_runner.py
-    ├── test_reporter.py
-    └── test_schema.py
+│   ├── check-prereqs.sh       # Prerequisite checker for required development tools
+│   └── run_demo.py            # End-to-end demo runner with in-process Moto and GitLab mock
+├── SECURITY.md                # Security vulnerability reporting policy
+├── src/soc2_evidence/         # Core package source code
+│   ├── collectors/            # AWS and GitLab evidence collectors
+│   ├── server/                # In-process Moto and GitLab mock servers
+│   ├── cli.py                 # Click CLI commands (keygen, collect, sign, verify, report)
+│   ├── crypto.py              # Ed25519 signing, verification, and fingerprinting
+│   ├── models.py              # Pydantic data models and canonical hashing
+│   └── reporter.py            # Markdown and HTML report generation
+└── tests/                     # Test suite (unit, integration, schema, and fixtures)
 ```
 
----
+## Design Decisions
 
-## STATUS (Verification & Real Outcomes)
+- Deterministic canonical JSON serialization: Used RFC 8785 canonical JSON principles (lexicographically sorted keys, compact delimiters, UTF-8 byte encoding). Tradeoff: Stricter serialization requirements than standard JSON dumps, but guarantees cross-platform hash stability.
+- Two-tier SHA-256 digest tree: Computed individual SHA-256 hashes per check item and hashed the collection of item digests into the bundle digest. Tradeoff: Increases bundle metadata size, but enables pinpoint tamper detection down to the exact check item without guessing.
+- In-process Moto and fixture replay testing: Used Moto and a local threaded HTTP replay server with hand-authored GitLab fixtures instead of live cloud infrastructure. Tradeoff: Does not test live cloud network latency or rate limits, but guarantees completely offline, fast, repeatable test and demo execution with zero cloud costs.
+- Asymmetric Ed25519 signing: Used Ed25519 signatures over the bundle digest. Tradeoff: Requires secure private key distribution and rotation out of band, but guarantees origin authenticity and non-repudiation without relying on shared symmetric secrets.
 
-All verification steps were executed locally on macOS arm64 Darwin 25.6.0 with Python 3.11.16, Moto 5.2.4, Boto3 1.43.114, and Cryptography 50.0.2.
+## STATUS
 
-### 1. `make test` (Clean State)
-- **Command:** `make test`
-- **Observed Outcome:**
-  - Ran 50 unit and integration tests across AWS IAM, S3, CloudTrail, Config, Organizations, GitLab collector, cryptographic signing, tamper detection, JSON Schema validation, CLI commands, and report generator.
-  - **50 passed in 6.22s.**
-  - **Total Code Coverage:** 86% across all package modules.
+| Command | Result | Date |
+| :--- | :--- | :--- |
+| `make clean` | Cleaned caches, .venv, coverage files, and runtime outputs | 2026-10-17 |
+| `make prereqs` | All 7 prerequisite tools verified (python3, uv, ruff, yamllint, shellcheck, actionlint, gitleaks) | 2026-10-17 |
+| `make demo` | Evaluated 21 checks (15 passed, 5 failed, 1 not_collectable), verified signature and tamper detection | 2026-10-17 |
+| `make test` | 50 passed in 9.53s, 86% total coverage (`pytest --cov=src/soc2_evidence`) | 2026-10-17 |
+| `make lint` | ruff check passed, ruff format --check passed, yamllint passed, shellcheck passed, actionlint passed | 2026-10-17 |
+| `gitleaks detect --source . --no-git --no-banner` | 0 leaks found in working tree | 2026-10-17 |
+| `gitleaks detect --source . --no-banner` | 0 leaks found in git history | 2026-10-17 |
+| `actionlint .github/workflows/ci.yml` | 0 workflow syntax errors found | 2026-10-17 |
 
-### 2. `make demo` (End-to-End Demonstration)
-- **Command:** `make demo`
-- **Observed Outcome:**
-  - Initialized in-process `ThreadedMotoServer` on dynamic port seeded with mixed compliance:
-    - Compliant S3 bucket (`prod-data-archive` with AES256, versioning, public access block, TLS denial policy) and non-compliant S3 bucket (`dev-public-assets` lacking encryption/TLS).
-    - IAM seeded with root MFA, Alice (console MFA), Bob (no MFA - failure), service user with active key, strong password policy.
-    - CloudTrail multi-region trail with logging, validation, and KMS encryption.
-    - Config recorder active with delivery channel.
-  - Initialized local `GitLabFixtureServer` replaying recorded GitLab v4 REST API responses.
-  - Generated fresh Ed25519 keypair in `./out/demo_key.pem` and `./out/demo_pub.pem`.
-  - Evaluated **21 checks**: 15 passed, 5 failed, 1 skipped (`aws-organizations-scp-enabled` marked `not_collectable` due to standalone account), 0 execution errors.
-  - Signed bundle with Ed25519 private key.
-  - Ran positive verification: **`[+] VERIFICATION SUCCESS: Bundle is authentic and untampered.`**
-  - Executed negative tamper test by altering Bob's check status from `fail` to `pass`:
-    - **`[!] TAMPER DETECTED / VERIFICATION FAILURE: Reason: Tamper detected in bundle content: Item at index 2 ('aws-iam-user-mfa') digest mismatch.`**
-  - Generated Markdown (`out/demo_report.md`) and HTML (`out/demo_report.html`) reports.
+### Not Verified
 
-### 3. `make clean`
-- **Command:** `make clean`
-- **Observed Outcome:** Removed `.venv`, build artifacts, `.pytest_cache`, `.coverage`, `coverage.xml`, `out/`, `tmp/`, and all Python bytecode files. Confirmed no background processes or dangling threads remain.
+- Real production AWS API rate limits and throttling across multi-thousand resource accounts.
+- Live GitLab SaaS authentication using production personal access tokens (all tests and demo run offline via hand-authored fixtures).
+- GitHub Actions workflow execution on GitHub hosted runners (validated locally only with actionlint and yamllint; workflows have not run on GitHub).
+- Formal accreditation by a licensed CPA / AICPA firm (the technical checks are the author's reading of the SOC 2 Trust Services Criteria, not an auditor's formal opinion).
 
-### 4. `gitleaks detect` (Secret Scanning)
-- **Commands:**
-  - `gitleaks detect --source . --no-banner` (Scanned all git commits: 0 leaks found)
-  - `gitleaks detect --source . --no-git --no-banner` (Scanned working tree: 0 leaks found)
+## Limitations
 
-### What Could Not Be Verified Locally
-- Real production AWS API throttling/rate limits against large multi-thousand bucket accounts.
-- Live GitLab SaaS authentication using real production personal access tokens (all tests and demos deliberately run hermetically offline via hand-crafted v4 API fixtures).
-- Formal accreditation by a licensed CPA firm (this tool provides engineering automation, not legal auditor sign-off).
-
----
+- Point-in-time snapshot (TOCTOU): Evaluates configuration at the exact collection timestamp; configuration drift between audits is unmonitored unless scheduled periodically.
+- Upstream API trust boundary: Assumes returned API payloads from AWS and GitLab endpoints are authentic.
+- Local mock fixtures: GitLab responses are hand-authored fixtures and AWS APIs run against in-process Moto; edge-case provider behaviors may differ in live clouds.
+- Private key security: The signature proves possession of the private signing key; key protection and HSM/KMS integration must be managed externally.
+- Standalone account constraints: AWS accounts outside an AWS Organization report `aws-organizations-scp-enabled` as `not_collectable`.
 
 ## License
 
-MIT License - Copyright (c) 2026 Contributors. See [LICENSE](LICENSE) for details.
+This project is licensed under the MIT License. See [LICENSE](LICENSE) for details.
+
+Reference implementation, not client code. Built with an AI assistant, reviewed by the author.
