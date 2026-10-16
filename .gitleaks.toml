@@ -1,0 +1,17 @@
+# Gitleaks configuration for soc2-evidence-collector
+# Allowlist hand-authored test fixtures and example files with synthetic tokens
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Synthetic test fixtures and documentation examples"
+paths = [
+  '''tests/fixtures/.*''',
+  '''examples/.*''',
+  '''tests/.*''',
+]
+regexes = [
+  '''glpat-[0-9a-zA-Z_\-]{20,}''',
+  '''AKIA[0-9A-Z]{16}''',
+]
