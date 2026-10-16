@@ -1,48 +1,48 @@
 {
-  "bundle_digest": "1684bdf5d1022011e1deb67cf42051aec444a8e4946556c7e1625ff25b7f89ef",
-  "bundle_id": "soc2-bfac9b5fc55c",
-  "collected_at": "2026-10-16T19:25:48.477928+00:00",
+  "bundle_digest": "f525536fae1311881e2ce569bdcf8a535444948cebb7169c30a814c89187483e",
+  "bundle_id": "soc2-ecda9a9bb0c6",
+  "collected_at": "2026-10-16T19:27:10.046969+00:00",
   "collector_version": "0.1.0",
   "environment": {
     "aws_enabled": true,
-    "aws_endpoint_url": "http://127.0.0.1:52967",
+    "aws_endpoint_url": "http://127.0.0.1:53137",
     "aws_region": "us-east-1",
-    "collected_at": "2026-10-16T19:25:48.090359+00:00",
+    "collected_at": "2026-10-16T19:27:09.684316+00:00",
     "gitlab_enabled": true,
     "gitlab_project_id": "101",
-    "gitlab_url": "http://127.0.0.1:52989"
+    "gitlab_url": "http://127.0.0.1:53159"
   },
   "items": [
     {
       "framework_control": "CC6.1",
       "id": "aws-iam-root-mfa",
-      "item_digest": "54ef5217059fc4832943a1e9b1a5221ad280c17b89c073dd219f562e9238cb8e",
+      "item_digest": "73899fc778c80ee46e41020b8148d1866bd5c0ec83b464ff626f9c0672980708",
       "observed_data": {
         "account_mfa_enabled": true
       },
       "reason": "Root MFA is enabled",
       "remediation": "Enable hardware or virtual MFA on the AWS root account via AWS IAM Console.",
       "status": "pass",
-      "timestamp": "2026-10-16T19:25:48.164097+00:00",
+      "timestamp": "2026-10-16T19:27:09.752121+00:00",
       "title": "Root Account Multi-Factor Authentication"
     },
     {
       "framework_control": "CC6.1",
       "id": "aws-iam-root-access-keys",
-      "item_digest": "e4fab9eedfde8c0eb1c38618a1145f4e35f12e83d483bb8e219bd37ed9e0e123",
+      "item_digest": "f1530b9e81dfc5e388faa2ed7712470f0555fac6cadd3f734d2571f1cdd42565",
       "observed_data": {
         "account_access_keys_present": false
       },
       "reason": "No active root access keys found",
       "remediation": "Delete root access keys and migrate administration to IAM roles.",
       "status": "pass",
-      "timestamp": "2026-10-16T19:25:48.165920+00:00",
+      "timestamp": "2026-10-16T19:27:09.753608+00:00",
       "title": "Root Account Access Keys Revoked"
     },
     {
       "framework_control": "CC6.1",
       "id": "aws-iam-user-mfa",
-      "item_digest": "bb880fe79c14e5dad54e6185e3bec93443596cc418328d25b5346526d49fe852",
+      "item_digest": "33413507b1a94fb847a7f82d8389699493cf803b3b309fc05f2a52cdce1dcd20",
       "observed_data": {
         "console_users": 2,
         "total_users": 3,
@@ -53,13 +53,13 @@
       "reason": "1 console user(s) lack MFA: bob",
       "remediation": "Require all IAM users with console login profiles to activate MFA.",
       "status": "fail",
-      "timestamp": "2026-10-16T19:25:48.197779+00:00",
+      "timestamp": "2026-10-16T19:27:09.782637+00:00",
       "title": "IAM Users Console MFA Enforced"
     },
     {
       "framework_control": "CC6.2",
       "id": "aws-iam-key-rotation",
-      "item_digest": "73162004d7b2f4a80ab834d446d705e0de977e01d341b76b553ad683d56f65e0",
+      "item_digest": "ade789ad9f264987d68d30e188049bc3048beeb84a1e54784d97b70b154480df",
       "observed_data": {
         "active_keys_count": 1,
         "max_allowed_age_days": 90,
@@ -68,13 +68,13 @@
       "reason": "All 1 active access keys are within 90 days age limit",
       "remediation": "Rotate active IAM access keys older than 90 days or deactivate them.",
       "status": "pass",
-      "timestamp": "2026-10-16T19:25:48.204298+00:00",
+      "timestamp": "2026-10-16T19:27:09.788430+00:00",
       "title": "IAM Access Keys Rotated within 90 Days"
     },
     {
       "framework_control": "CC6.1",
       "id": "aws-iam-password-policy",
-      "item_digest": "80aba5c48c771e593eb5e56eadafbe159743137bfcbad304e4f02702ccddf6e4",
+      "item_digest": "a6e1bcb2c48ade6e524479792da2600a0a8dd730205fd933b8c33c70d7f64e7c",
       "observed_data": {
         "minimum_password_length": 14,
         "require_lowercase_characters": true,
@@ -85,13 +85,13 @@
       "reason": "Password policy meets strength requirements (min length >= 14, uppercase, lowercase, numbers, symbols)",
       "remediation": "Update IAM password policy to require minimum 14 characters, uppercase, lowercase, numbers, and symbols.",
       "status": "pass",
-      "timestamp": "2026-10-16T19:25:48.205936+00:00",
+      "timestamp": "2026-10-16T19:27:09.789968+00:00",
       "title": "IAM Strong Password Policy Enforced"
     },
     {
       "framework_control": "CC6.2",
       "id": "aws-iam-unused-credentials",
-      "item_digest": "91226791cc67f0e86cb872c650ce9bf8bc5ea9342146d4136a67f818d93a9b03",
+      "item_digest": "f78ccf7f92b798f09fef744266af68695f0090def481949d6f79308ed352daed",
       "observed_data": {
         "threshold_days": 90,
         "unused_credentials": []
@@ -99,13 +99,13 @@
       "reason": "No credentials inactive for more than 90 days",
       "remediation": "Deactivate or delete credentials unused for more than 90 days.",
       "status": "pass",
-      "timestamp": "2026-10-16T19:25:48.209563+00:00",
+      "timestamp": "2026-10-16T19:27:09.792868+00:00",
       "title": "Unused IAM Credentials Deprovisioned"
     },
     {
       "framework_control": "CC6.7",
       "id": "aws-s3-default-encryption",
-      "item_digest": "4719aeeb83da79465cba62d15cf9c88c32714181b754fe4adedd98ac9ce678ee",
+      "item_digest": "3c5e41c9acda683022398a3f0704bb4f21757ea0b99685f4b5b6a869dbcc5991",
       "observed_data": {
         "total_buckets": 3,
         "unencrypted_buckets": [
@@ -116,13 +116,13 @@
       "reason": "2 of 3 S3 bucket(s) lack default encryption: dev-public-assets, audit-logs-bucket",
       "remediation": "Enable default SSE-S3 (AES256) or SSE-KMS encryption on unencrypted S3 buckets.",
       "status": "fail",
-      "timestamp": "2026-10-16T19:25:48.264709+00:00",
+      "timestamp": "2026-10-16T19:27:09.845591+00:00",
       "title": "S3 Bucket Default Encryption Enabled"
     },
     {
       "framework_control": "CC6.6",
       "id": "aws-s3-public-access-block",
-      "item_digest": "b7a08d0b8bc4b15ecd44cbc7901a4824e9c471453b37e5de280a2c8f516fe3ba",
+      "item_digest": "e1723d8a3c99d0ebfd77b934fd1fcdf1da174f911f19edbb7dcc5316d8ecb474",
       "observed_data": {
         "non_compliant_buckets": [
           {
@@ -139,13 +139,13 @@
       "reason": "2 of 3 bucket(s) lack complete Public Access Block",
       "remediation": "Enable all 4 S3 Public Access Block settings (BlockPublicAcls, IgnorePublicAcls, BlockPublicPolicy, RestrictPublicBuckets).",
       "status": "fail",
-      "timestamp": "2026-10-16T19:25:48.268878+00:00",
+      "timestamp": "2026-10-16T19:27:09.849551+00:00",
       "title": "S3 Account & Bucket Public Access Block Enabled"
     },
     {
       "framework_control": "CC6.7",
       "id": "aws-s3-versioning",
-      "item_digest": "840f2fcce0e8f4e0d9c514caa78761ec0e13dc9d47f433a409986bed56f6c4b5",
+      "item_digest": "fb63937a183658c30734d12a870e6fa9cdfb0498d50a7338590c59c7bb1a96e9",
       "observed_data": {
         "total_buckets": 3,
         "unversioned_buckets": [
@@ -156,13 +156,13 @@
       "reason": "2 of 3 bucket(s) lack object versioning: dev-public-assets, audit-logs-bucket",
       "remediation": "Enable versioning on all production and sensitive S3 buckets.",
       "status": "fail",
-      "timestamp": "2026-10-16T19:25:48.272666+00:00",
+      "timestamp": "2026-10-16T19:27:09.853284+00:00",
       "title": "S3 Bucket Object Versioning Enabled"
     },
     {
       "framework_control": "CC6.6",
       "id": "aws-s3-tls-enforced",
-      "item_digest": "14f4698bc04a2ef613cafd2c3750eba5600da0399cb021aa35e896f3ba211126",
+      "item_digest": "6f09e74ff95f3747de7fa6dfba8e381d058a01d58d467a027af9b263b1acf2a8",
       "observed_data": {
         "non_compliant_buckets": [
           "dev-public-assets",
@@ -173,13 +173,13 @@
       "reason": "2 of 3 bucket(s) lack TLS enforcement policy: dev-public-assets, audit-logs-bucket",
       "remediation": "Attach bucket policy explicitly denying access when 'aws:SecureTransport' is false.",
       "status": "fail",
-      "timestamp": "2026-10-16T19:25:48.276524+00:00",
+      "timestamp": "2026-10-16T19:27:09.856941+00:00",
       "title": "S3 Buckets Deny Insecure (Non-TLS/HTTP) Transport"
     },
     {
       "framework_control": "CC7.2",
       "id": "aws-cloudtrail-enabled",
-      "item_digest": "6d907c6943c485e18a6de6bb0f89d0de5b01ebdbb86b41ea102e29f54e13d776",
+      "item_digest": "9f31eecbed13f945feff181267e2d84ecee1cca191d3d6012e3e7be82949ca76",
       "observed_data": {
         "multi_region_trails": [
           "secops-audit-trail"
@@ -189,13 +189,13 @@
       "reason": "Multi-region trail(s) present: secops-audit-trail",
       "remediation": "Create a multi-region CloudTrail trail capturing management events across all regions.",
       "status": "pass",
-      "timestamp": "2026-10-16T19:25:48.307870+00:00",
+      "timestamp": "2026-10-16T19:27:09.888058+00:00",
       "title": "AWS CloudTrail Multi-Region Trail Exists"
     },
     {
       "framework_control": "CC7.2",
       "id": "aws-cloudtrail-logging-active",
-      "item_digest": "e4005937cfc0fd7f5fb9fa8f2698c7d7633985ab41bbb7dab950ed2252dd8564",
+      "item_digest": "886a37390380ec052c3dbc30603162026a8280f639f3c0c520eb211e8391211d",
       "observed_data": {
         "active_trails": [
           "secops-audit-trail"
@@ -205,13 +205,13 @@
       "reason": "Active logging confirmed on trail(s): secops-audit-trail",
       "remediation": "Call StartLogging on configured CloudTrail trails.",
       "status": "pass",
-      "timestamp": "2026-10-16T19:25:48.309356+00:00",
+      "timestamp": "2026-10-16T19:27:09.889526+00:00",
       "title": "CloudTrail Trail Actively Recording Events"
     },
     {
       "framework_control": "CC7.2",
       "id": "aws-cloudtrail-log-validation",
-      "item_digest": "51f17789ad362fc21ebee179ff70ea7a471af2af8226bfe2d94e046d39b38182",
+      "item_digest": "a132aeaf179d30d951440c82de7682489a9e7f1d5706ffae55fb440018032bb5",
       "observed_data": {
         "total_trails": 1,
         "validated_trails": [
@@ -221,13 +221,13 @@
       "reason": "Log file validation enabled on: secops-audit-trail",
       "remediation": "Enable log file validation via update-trail --enable-log-file-validation.",
       "status": "pass",
-      "timestamp": "2026-10-16T19:25:48.309373+00:00",
+      "timestamp": "2026-10-16T19:27:09.889543+00:00",
       "title": "CloudTrail Log File Integrity Validation Enabled"
     },
     {
       "framework_control": "CC6.7",
       "id": "aws-cloudtrail-kms",
-      "item_digest": "0c848ba0cacc9682c6ca283f0090cbe0ca8fc195f02bb7b0e849386e49e81c78",
+      "item_digest": "15780e8182a4528c63ae0591dfd9b0df950aea7c79d3064e075afa3e7ac3eb66",
       "observed_data": {
         "kms_encrypted_trails": [
           "secops-audit-trail"
@@ -237,13 +237,13 @@
       "reason": "KMS encryption configured on trail(s): secops-audit-trail",
       "remediation": "Attach a customer-managed AWS KMS key to the CloudTrail trail.",
       "status": "pass",
-      "timestamp": "2026-10-16T19:25:48.309383+00:00",
+      "timestamp": "2026-10-16T19:27:09.889552+00:00",
       "title": "CloudTrail Log Files Encrypted with Customer Managed KMS Key"
     },
     {
       "framework_control": "CC7.1",
       "id": "aws-config-recorder-active",
-      "item_digest": "b16da55b7609eafc0e28b9fa1a820f1b384ff07ea475158a3025451ad0eb08a6",
+      "item_digest": "3432d9ea00af3aad6a7b53969d8cedde8d57c2490f3be44faf41d7d4348b9be7",
       "observed_data": {
         "active_recorders": [
           "default-recorder"
@@ -256,26 +256,26 @@
       "reason": "Active recording confirmed for recorder(s): default-recorder with delivery channel",
       "remediation": "Start configuration recording (StartConfigurationRecorder) and configure an S3 delivery channel.",
       "status": "pass",
-      "timestamp": "2026-10-16T19:25:48.390634+00:00",
+      "timestamp": "2026-10-16T19:27:09.964291+00:00",
       "title": "AWS Config Recording & Delivery Channel Active"
     },
     {
       "framework_control": "CC6.6",
       "id": "aws-organizations-scp-enabled",
-      "item_digest": "e340a3348ef8f4ed557e76bef1c2ab39e5bb9ccdbcf2d5d3d111b40769a47a57",
+      "item_digest": "8a36b2581f34e631ba69310717d6307ae8f718777078b322ce97bc1838dddeb3",
       "observed_data": {
         "reason": "standalone_account"
       },
       "reason": "AWS Organizations is not enabled for this standalone account; SCP check skipped",
       "remediation": "Join or create an AWS Organization if multi-account SCP governance is required.",
       "status": "not_collectable",
-      "timestamp": "2026-10-16T19:25:48.451530+00:00",
+      "timestamp": "2026-10-16T19:27:10.021825+00:00",
       "title": "AWS Organizations Service Control Policies (SCP) Active"
     },
     {
       "framework_control": "CC6.3",
       "id": "gitlab-mr-approvals",
-      "item_digest": "84eb7cb50df1998ced552e7531a739fac3088c66f9fb7d55384ed38c9e70b4cc",
+      "item_digest": "8cba861af6c56e38d049c38db1d55c9098a9ec4cd41d0e3cc258314f5a8d8344",
       "observed_data": {
         "approvals_before_merge": 2,
         "disable_overriding_approvers_per_merge_request": true,
@@ -285,13 +285,13 @@
       "reason": "Merge requests require 2 approval(s), reset on push, overrides disabled",
       "remediation": "Configure at least 1 required approval, enable reset on push, and disallow per-MR approver overrides.",
       "status": "pass",
-      "timestamp": "2026-10-16T19:25:48.464592+00:00",
+      "timestamp": "2026-10-16T19:27:10.034602+00:00",
       "title": "Merge Request Mandatory Peer Approvals"
     },
     {
       "framework_control": "CC6.3",
       "id": "gitlab-protected-branches",
-      "item_digest": "c7367f62ba06e079c8dba3f439f68c4f237d5815a8e72bb5f771ae84a3759e4d",
+      "item_digest": "c2a38630b44b0bc1c2f2f45b7d551d3d5c2d830d94f85bcdaa15a7ace9748472",
       "observed_data": {
         "branch_count": 1,
         "force_push_allowed": false,
@@ -301,13 +301,13 @@
       "reason": "Default branch is protected and force push is disallowed",
       "remediation": "Protect default branch and disable 'Allowed to force push' in Repository settings.",
       "status": "pass",
-      "timestamp": "2026-10-16T19:25:48.468085+00:00",
+      "timestamp": "2026-10-16T19:27:10.037808+00:00",
       "title": "Default & Production Branch Protection"
     },
     {
       "framework_control": "CC8.1",
       "id": "gitlab-pipeline-success-required",
-      "item_digest": "8215b222465c3c573d842266ea97388de9ecf5357258c8f4fcdb1571bbd59bcf",
+      "item_digest": "878519ff7c1819d2b2d18146dafdd1be1f1906ec819a18fe59ca840c122b34b1",
       "observed_data": {
         "only_allow_merge_if_all_discussions_are_resolved": true,
         "only_allow_merge_if_pipeline_succeeds": true,
@@ -316,13 +316,13 @@
       "reason": "Merge requests enforce successful CI pipeline and resolved discussions",
       "remediation": "Enable 'Pipelines must succeed' and 'All discussions must be resolved' in Project Merge Requests settings.",
       "status": "pass",
-      "timestamp": "2026-10-16T19:25:48.471296+00:00",
+      "timestamp": "2026-10-16T19:27:10.040798+00:00",
       "title": "Merge Requests Require Successful CI Pipelines"
     },
     {
       "framework_control": "CC8.1",
       "id": "gitlab-ci-variables-protected",
-      "item_digest": "9a37f97cf233c3f0578936e671b8e8e41ae22f142cf80efe6fdd1b90b4737622",
+      "item_digest": "74f3626d80ed24fcf83ddec9441d7bacd53b3127377e4fde8bcd4b65445246b4",
       "observed_data": {
         "project_id": "101",
         "total_variables": 2,
@@ -332,13 +332,13 @@
       "reason": "All 2 CI variables are marked protected and masked",
       "remediation": "Mark sensitive CI/CD variables as 'Protected' and 'Masked' in Settings > CI/CD > Variables.",
       "status": "pass",
-      "timestamp": "2026-10-16T19:25:48.474475+00:00",
+      "timestamp": "2026-10-16T19:27:10.043907+00:00",
       "title": "Sensitive CI/CD Variables Marked Protected and Masked"
     },
     {
       "framework_control": "CC8.1",
       "id": "gitlab-job-token-scope",
-      "item_digest": "8104780e1bb591769e6be7d7dd3f93afdee4d897487d1eb9a7f1ae5e35a5a3bc",
+      "item_digest": "f3182da07a4ff6e5cbd8fe7a4732e17ea78acdafa1e6e546da0453a3cd495edb",
       "observed_data": {
         "inbound_enabled": true,
         "project_id": "101"
@@ -346,15 +346,15 @@
       "reason": "Inbound CI/CD job token access is restricted to authorized project allowlists",
       "remediation": "Enable 'Limit access to this project with a CI_JOB_TOKEN' in CI/CD settings.",
       "status": "pass",
-      "timestamp": "2026-10-16T19:25:48.477897+00:00",
+      "timestamp": "2026-10-16T19:27:10.046936+00:00",
       "title": "CI/CD Inbound Job Token Scope Restricted"
     }
   ],
   "signature": {
     "algorithm": "Ed25519",
-    "public_key_fingerprint": "f1e068ce09c46ac0b15277bd2ca058b48ea42eb0d16eaeadd1f10191ba925e72",
-    "signature_base64": "Odk+Gu/Ki7jgyg1UDDTgp3Dpa7aTumeHzqQYQ/hLiQ18On+l27/DfGQck3kiHp7t6DYKVwEzcAgStBhNQQIODw==",
-    "signed_at": "2026-10-16T19:25:48.479503+00:00"
+    "public_key_fingerprint": "6d736512c292c4e67fdf578034dc453f0880609100d11439e6caef9501a74510",
+    "signature_base64": "7NSOy9oHb0hqvurFHYKCbli2Wubmqr8g9abB8y1pSH+LCSNKDfe1hlDntwUp8FptaEHWkT5l5pOtIIDlZ6+/DQ==",
+    "signed_at": "2026-10-16T19:27:10.048398+00:00"
   },
   "summary": {
     "error": 0,
