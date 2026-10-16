@@ -1,5 +1,5 @@
 {
-  "_notice": "Hand-authored fixture mimicking public GitLab REST API v4 job token scope. Synthetic test fixture.",
+  "_notice": "Synthetic fixture mimicking public GitLab REST API v4 job token scope. Synthetic test fixture.",
   "inbound_enabled": true,
   "outbound_enabled": true
 }

@@ -1,5 +1,5 @@
 # Gitleaks configuration for soc2-evidence-collector
-# Allowlist hand-authored test fixtures and example files with synthetic tokens
+# Allowlist synthetic test fixtures and example files with synthetic tokens
 
 [extend]
 useDefault = true

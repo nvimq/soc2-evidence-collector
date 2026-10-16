@@ -64,7 +64,7 @@ Checks do not crash the collection process when external configurations vary:
 
 The entire suite runs locally without cloud credentials or paid services:
 - **AWS:** Simulated via `moto` (`mock_aws` in unit tests; in-process `ThreadedMotoServer` in the demo script).
-- **GitLab:** Replayed via hand-authored recorded fixtures (`GitLabFixtureServer`) serving GitLab v4 REST API responses.
+- **GitLab:** Replayed via synthetic recorded fixtures (`GitLabFixtureServer`) serving GitLab v4 REST API responses.
 
 ## Adding a New Compliance Collector
 

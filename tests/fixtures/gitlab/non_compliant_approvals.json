@@ -1,5 +1,5 @@
 {
-  "_notice": "Hand-authored fixture mimicking public GitLab REST API v4 approvals schema. Synthetic test fixture.",
+  "_notice": "Synthetic fixture mimicking public GitLab REST API v4 approvals schema. Synthetic test fixture.",
   "approvals_before_merge": 0,
   "reset_approvals_on_push": false,
   "disable_overriding_approvers_per_merge_request": false,

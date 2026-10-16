@@ -1,5 +1,5 @@
 {
-  "_notice": "Hand-authored fixture mimicking public GitLab REST API v4 project schema. Synthetic test fixture.",
+  "_notice": "Synthetic fixture mimicking public GitLab REST API v4 project schema. Synthetic test fixture.",
   "id": 102,
   "name": "legacy-unprotected-app",
   "path": "legacy-unprotected-app",

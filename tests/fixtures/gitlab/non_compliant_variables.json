@@ -1,6 +1,6 @@
 [
   {
-    "_notice": "Hand-authored fixture mimicking public GitLab REST API v4 project variables. Synthetic test fixture.",
+    "_notice": "Synthetic fixture mimicking public GitLab REST API v4 project variables. Synthetic test fixture.",
     "variable_type": "env_var",
     "key": "STAGING_API_TOKEN",
     "value": "synthetic_mock_fixture_token_placeholder_03",

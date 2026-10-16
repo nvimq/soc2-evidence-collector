@@ -4,7 +4,7 @@
 
 Automates continuous SOC 2 evidence collection across AWS and GitLab environments with deterministic canonical JSON serialization, two-tier SHA-256 digest trees, and Ed25519 asymmetric cryptographic signing to eliminate reliance on manual screenshots and spreadsheets.
 
-GitLab API fixtures are hand-authored, AWS APIs are simulated locally via Moto, and all mappings to SOC 2 criteria are the author's reading, not an auditor's opinion.
+GitLab API fixtures are synthetic, AWS APIs are simulated locally via Moto, and all mappings to SOC 2 criteria are the author's reading, not an auditor's opinion.
 
 ## What This Proves
 
@@ -164,7 +164,7 @@ soc2-evidence-collector/
 
 - Deterministic canonical JSON serialization: Used RFC 8785 canonical JSON principles (lexicographically sorted keys, compact delimiters, UTF-8 byte encoding). Tradeoff: Stricter serialization requirements than standard JSON dumps, but guarantees cross-platform hash stability.
 - Two-tier SHA-256 digest tree: Computed individual SHA-256 hashes per check item and hashed the collection of item digests into the bundle digest. Tradeoff: Increases bundle metadata size, but enables pinpoint tamper detection down to the exact check item without guessing.
-- In-process Moto and fixture replay testing: Used Moto and a local threaded HTTP replay server with hand-authored GitLab fixtures instead of live cloud infrastructure. Tradeoff: Does not test live cloud network latency or rate limits, but guarantees completely offline, fast, repeatable test and demo execution with zero cloud costs.
+- In-process Moto and fixture replay testing: Used Moto and a local threaded HTTP replay server with synthetic GitLab fixtures instead of live cloud infrastructure. Tradeoff: Does not test live cloud network latency or rate limits, but guarantees completely offline, fast, repeatable test and demo execution with zero cloud costs.
 - Asymmetric Ed25519 signing: Used Ed25519 signatures over the bundle digest. Tradeoff: Requires secure private key distribution and rotation out of band, but guarantees origin authenticity and non-repudiation without relying on shared symmetric secrets.
 
 ## STATUS
@@ -183,7 +183,7 @@ soc2-evidence-collector/
 ### Not Verified
 
 - Real production AWS API rate limits and throttling across multi-thousand resource accounts.
-- Live GitLab SaaS authentication using production personal access tokens (all tests and demo run offline via hand-authored fixtures).
+- Live GitLab SaaS authentication using production personal access tokens (all tests and demo run offline via synthetic fixtures).
 - GitHub Actions workflow execution on GitHub hosted runners (validated locally only with actionlint and yamllint; workflows have not run on GitHub).
 - Formal accreditation by a licensed CPA / AICPA firm (the technical checks are the author's reading of the SOC 2 Trust Services Criteria, not an auditor's formal opinion).
 
@@ -191,7 +191,7 @@ soc2-evidence-collector/
 
 - Point-in-time snapshot (TOCTOU): Evaluates configuration at the exact collection timestamp; configuration drift between audits is unmonitored unless scheduled periodically.
 - Upstream API trust boundary: Assumes returned API payloads from AWS and GitLab endpoints are authentic.
-- Local mock fixtures: GitLab responses are hand-authored fixtures and AWS APIs run against in-process Moto; edge-case provider behaviors may differ in live clouds.
+- Local mock fixtures: GitLab responses are synthetic fixtures and AWS APIs run against in-process Moto; edge-case provider behaviors may differ in live clouds.
 - Private key security: The signature proves possession of the private signing key; key protection and HSM/KMS integration must be managed externally.
 - Standalone account constraints: AWS accounts outside an AWS Organization report `aws-organizations-scp-enabled` as `not_collectable`.
 
