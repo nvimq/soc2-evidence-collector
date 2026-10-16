@@ -187,7 +187,7 @@ soc2-evidence-collector/
 │   ├── control-mapping.md         # Full mapping table to SOC 2 CC6.1 - CC8.1
 │   ├── design-notes.md            # Architectural decisions & design notes
 │   └── threat-model.md            # Threat model, cryptographic guarantees & limitations
-├── examples/                      # Archived sample demo artifacts (no private keys)
+├── examples/                      # Sample demo artifacts (fake data, no private keys); refresh with REFRESH_EXAMPLES=1 make demo
 │   ├── demo_bundle.json
 │   ├── demo_signed_bundle.json
 │   ├── demo_pubkey.pem

@@ -9,6 +9,7 @@ verifies cryptographic integrity, demonstrates tamper detection, and renders rep
 from __future__ import annotations
 
 import json
+import os
 import shutil
 import sys
 from pathlib import Path
@@ -148,13 +149,15 @@ def main() -> int:
                 print(f"[!] Report generation failed: {res_report.output}", file=sys.stderr)
                 return 1
 
-            # Populate examples directory (with fake data and public key only, NO private key)
-            shutil.copyfile(bundle_path, examples_dir / "demo_bundle.json")
-            shutil.copyfile(signed_bundle_path, examples_dir / "demo_signed_bundle.json")
-            shutil.copyfile(pub_key_path, examples_dir / "demo_pubkey.pem")
-            shutil.copyfile(report_md_path, examples_dir / "demo_report.md")
-            shutil.copyfile(report_html_path, examples_dir / "demo_report.html")
-            print(f"[+] Sample demo artifacts archived to {examples_dir}/ (no private keys committed)")
+            # Refresh the committed sample only on request so `make demo` leaves the tree clean.
+            # Sample holds fake data and the public key only, never the private key.
+            if os.environ.get("REFRESH_EXAMPLES") == "1":
+                shutil.copyfile(bundle_path, examples_dir / "demo_bundle.json")
+                shutil.copyfile(signed_bundle_path, examples_dir / "demo_signed_bundle.json")
+                shutil.copyfile(pub_key_path, examples_dir / "demo_pubkey.pem")
+                shutil.copyfile(report_md_path, examples_dir / "demo_report.md")
+                shutil.copyfile(report_html_path, examples_dir / "demo_report.html")
+                print(f"[+] Sample demo artifacts refreshed in {examples_dir}/")
 
             print_banner("8. Evaluated Checks & Compliance Summary Table")
             raw_bundle = json.loads(signed_bundle_path.read_text())
