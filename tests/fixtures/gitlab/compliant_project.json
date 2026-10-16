@@ -1,0 +1,13 @@
+{
+  "_notice": "Hand-authored fixture mimicking public GitLab REST API v4 project schema. Synthetic test fixture.",
+  "id": 101,
+  "name": "platform-infrastructure",
+  "path": "platform-infrastructure",
+  "path_with_namespace": "engineering/platform-infrastructure",
+  "default_branch": "main",
+  "visibility": "private",
+  "only_allow_merge_if_pipeline_succeeds": true,
+  "only_allow_merge_if_all_discussions_are_resolved": true,
+  "allow_merge_on_skipped_pipeline": false,
+  "web_url": "https://gitlab.example.local/engineering/platform-infrastructure"
+}

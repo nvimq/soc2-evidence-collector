@@ -1,0 +1,23 @@
+[
+  {
+    "_notice": "Hand-authored fixture mimicking public GitLab REST API v4 protected branches schema. Synthetic test fixture.",
+    "id": 2,
+    "name": "main",
+    "push_access_levels": [
+      {
+        "id": 20,
+        "access_level": 30,
+        "access_level_description": "Developers + Maintainers"
+      }
+    ],
+    "merge_access_levels": [
+      {
+        "id": 21,
+        "access_level": 30,
+        "access_level_description": "Developers + Maintainers"
+      }
+    ],
+    "allow_force_push": true,
+    "code_owner_approval_required": false
+  }
+]

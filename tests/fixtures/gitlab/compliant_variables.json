@@ -1,0 +1,22 @@
+[
+  {
+    "_notice": "Hand-authored fixture mimicking public GitLab REST API v4 project variables. Synthetic test fixture.",
+    "variable_type": "env_var",
+    "key": "STAGING_DATABASE_URL",
+    "value": "synthetic_mock_fixture_db_placeholder_01",
+    "protected": true,
+    "masked": true,
+    "raw": false,
+    "environment_scope": "staging"
+  },
+  {
+    "_notice": "Hand-authored fixture mimicking public GitLab REST API v4 project variables. Synthetic test fixture.",
+    "variable_type": "env_var",
+    "key": "RELEASE_SIGNING_CERT_PIN",
+    "value": "synthetic_mock_fixture_cert_placeholder_02",
+    "protected": true,
+    "masked": true,
+    "raw": false,
+    "environment_scope": "production"
+  }
+]

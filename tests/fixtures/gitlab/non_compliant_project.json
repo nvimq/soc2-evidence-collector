@@ -1,0 +1,13 @@
+{
+  "_notice": "Hand-authored fixture mimicking public GitLab REST API v4 project schema. Synthetic test fixture.",
+  "id": 102,
+  "name": "legacy-unprotected-app",
+  "path": "legacy-unprotected-app",
+  "path_with_namespace": "legacy/legacy-unprotected-app",
+  "default_branch": "main",
+  "visibility": "internal",
+  "only_allow_merge_if_pipeline_succeeds": false,
+  "only_allow_merge_if_all_discussions_are_resolved": false,
+  "allow_merge_on_skipped_pipeline": true,
+  "web_url": "https://gitlab.example.local/legacy/legacy-unprotected-app"
+}
