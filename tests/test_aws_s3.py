@@ -1,6 +1,7 @@
 """Tests for AWS S3 compliance evidence collector."""
 
 import json
+
 import boto3
 import pytest
 from moto import mock_aws
@@ -31,9 +32,7 @@ def test_s3_default_encryption_compliant_and_non_compliant(s3_client):
     s3_client.put_bucket_encryption(
         Bucket="enc-bucket",
         ServerSideEncryptionConfiguration={
-            "Rules": [
-                {"ApplyServerSideEncryptionByDefault": {"SSEAlgorithm": "AES256"}}
-            ]
+            "Rules": [{"ApplyServerSideEncryptionByDefault": {"SSEAlgorithm": "AES256"}}]
         },
     )
 
@@ -111,11 +110,7 @@ def test_s3_tls_enforced_compliant_and_non_compliant(s3_client):
                     "arn:aws:s3:::tls-bucket",
                     "arn:aws:s3:::tls-bucket/*",
                 ],
-                "Condition": {
-                    "Bool": {
-                        "aws:SecureTransport": "false"
-                    }
-                },
+                "Condition": {"Bool": {"aws:SecureTransport": "false"}},
             }
         ],
     }

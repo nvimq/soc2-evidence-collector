@@ -2,7 +2,9 @@
 
 import json
 from pathlib import Path
+
 import jsonschema
+
 from soc2_evidence.crypto import generate_keypair, sign_bundle
 from soc2_evidence.models import CheckItem, CheckStatus, EvidenceBundle
 

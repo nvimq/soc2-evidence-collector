@@ -7,11 +7,13 @@ import json
 from datetime import datetime, timezone
 from enum import Enum
 from typing import Any, Dict, List, Optional
+
 from pydantic import BaseModel, Field
 
 
 class CheckStatus(str, Enum):
     """Compliance check evaluation status."""
+
     PASS = "pass"
     FAIL = "fail"
     NOT_COLLECTABLE = "not_collectable"
@@ -44,14 +46,13 @@ def sha256_hex(data: bytes) -> str:
 
 class CheckItem(BaseModel):
     """An individual SOC 2 compliance check item."""
+
     id: str
     title: str
     framework_control: str = Field(description="SOC 2 Trust Services Criteria ID (e.g. CC6.1)")
     status: CheckStatus
     observed_data: Dict[str, Any] = Field(default_factory=dict)
-    timestamp: str = Field(
-        default_factory=lambda: datetime.now(timezone.utc).isoformat()
-    )
+    timestamp: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
     remediation: str = Field(default="")
     reason: Optional[str] = Field(default=None)
     item_digest: Optional[str] = Field(
@@ -85,16 +86,16 @@ class CheckItem(BaseModel):
 
 class BundleSignature(BaseModel):
     """Ed25519 digital signature of an evidence bundle."""
+
     algorithm: str = "Ed25519"
     public_key_fingerprint: str = Field(description="SHA-256 hex fingerprint of Ed25519 public key")
     signature_base64: str = Field(description="Base64 encoded signature over bundle_digest")
-    signed_at: str = Field(
-        default_factory=lambda: datetime.now(timezone.utc).isoformat()
-    )
+    signed_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
 
 
 class BundleSummary(BaseModel):
     """Summary counts of check items in a bundle."""
+
     total: int = 0
     passed: int = 0
     failed: int = 0
@@ -120,10 +121,9 @@ class BundleSummary(BaseModel):
 
 class EvidenceBundle(BaseModel):
     """Self-contained, verifiable SOC 2 evidence bundle."""
+
     bundle_id: str
-    collected_at: str = Field(
-        default_factory=lambda: datetime.now(timezone.utc).isoformat()
-    )
+    collected_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
     collector_version: str = "0.1.0"
     environment: Dict[str, Any] = Field(default_factory=dict)
     items: List[CheckItem] = Field(default_factory=list)

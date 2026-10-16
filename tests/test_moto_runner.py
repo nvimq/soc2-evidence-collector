@@ -1,6 +1,7 @@
 """Tests for in-process seeded Moto server."""
 
 import boto3
+
 from soc2_evidence.server.moto_runner import SeededMotoServer
 
 

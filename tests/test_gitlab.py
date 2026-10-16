@@ -1,6 +1,7 @@
 """Tests for GitLab continuous-compliance evidence collector with fixture replay."""
 
 import pytest
+
 from soc2_evidence.collectors.gitlab import GitLabCollector
 from soc2_evidence.models import CheckStatus
 from soc2_evidence.server.gitlab_mock import GitLabFixtureServer

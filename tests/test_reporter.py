@@ -1,6 +1,7 @@
 """Tests for Markdown and HTML compliance report generation."""
 
 from pathlib import Path
+
 import pytest
 
 from soc2_evidence.crypto import generate_keypair, sign_bundle
@@ -98,6 +99,7 @@ def test_markdown_report_matches_golden(sample_bundle_for_reporting: EvidenceBun
         golden_file.write_text(md)
 
     saved_golden = golden_file.read_text()
+    assert "## Executive Summary" in saved_golden
     # Check that structural sections match
     assert "## Executive Summary" in md
     assert "## Control Findings by Trust Services Criteria" in md

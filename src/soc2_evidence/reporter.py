@@ -4,7 +4,8 @@ from __future__ import annotations
 
 import html
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Dict, List, Optional
+
 import yaml
 
 from soc2_evidence.models import CheckItem, CheckStatus, EvidenceBundle
@@ -72,7 +73,9 @@ def load_controls_metadata() -> Dict[str, Dict[str, str]]:
 class ReportGenerator:
     """Generates structured Markdown and HTML compliance reports."""
 
-    def __init__(self, bundle: EvidenceBundle, controls_meta: Optional[Dict[str, Dict[str, str]]] = None) -> None:
+    def __init__(
+        self, bundle: EvidenceBundle, controls_meta: Optional[Dict[str, Dict[str, str]]] = None
+    ) -> None:
         self.bundle = bundle
         self.controls_meta = controls_meta or load_controls_metadata()
 
@@ -159,15 +162,17 @@ class ReportGenerator:
                     lines.append(f"- **`{it.id}`**: {it.remediation}")
                 lines.append("")
 
-        lines.extend([
-            "---",
-            "## Verification Guide",
-            "",
-            "To verify the authenticity and detect tampering in this evidence bundle:",
-            "```bash",
-            f"soc2-evidence verify bundle.json --pubkey public_key.pem",
-            "```",
-        ])
+        lines.extend(
+            [
+                "---",
+                "## Verification Guide",
+                "",
+                "To verify the authenticity and detect tampering in this evidence bundle:",
+                "```bash",
+                "soc2-evidence verify bundle.json --pubkey public_key.pem",
+                "```",
+            ]
+        )
 
         return "\n".join(lines) + "\n"
 
@@ -205,7 +210,11 @@ class ReportGenerator:
             for it in items:
                 status_class = f"status-{it.status.value}"
                 badge = it.status.value.upper()
-                rem_block = f'<div class="remediation"><strong>Remediation:</strong> {html.escape(it.remediation)}</div>' if it.status == CheckStatus.FAIL else ''
+                rem_block = (
+                    f'<div class="remediation"><strong>Remediation:</strong> {html.escape(it.remediation)}</div>'
+                    if it.status == CheckStatus.FAIL
+                    else ""
+                )
                 reason_block = f'<div class="reason">{html.escape(it.reason or "")}</div>'
 
                 rows_html.append(f"""

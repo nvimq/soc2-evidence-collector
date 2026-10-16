@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from typing import Any, Dict, List, Optional
+
 import boto3
 
 from soc2_evidence.collectors.base import BaseCollector
@@ -158,7 +159,9 @@ class AwsCloudTrailCollector(BaseCollector):
                     reason="No trails exist",
                 )
 
-            validated_trails = [t["Name"] for t in trails if t.get("LogFileValidationEnabled") is True]
+            validated_trails = [
+                t["Name"] for t in trails if t.get("LogFileValidationEnabled") is True
+            ]
             status = CheckStatus.PASS if validated_trails else CheckStatus.FAIL
             reason = (
                 f"Log file validation enabled on: {', '.join(validated_trails)}"

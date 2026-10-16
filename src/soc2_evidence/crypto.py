@@ -6,11 +6,12 @@ import base64
 import os
 from pathlib import Path
 from typing import Tuple, Union
+
 from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import ed25519
 
-from soc2_evidence.models import EvidenceBundle, BundleSignature, sha256_hex
+from soc2_evidence.models import BundleSignature, EvidenceBundle, sha256_hex
 
 
 def generate_keypair(

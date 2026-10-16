@@ -6,6 +6,7 @@ import csv
 import io
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
+
 import boto3
 from botocore.exceptions import ClientError
 
@@ -57,7 +58,9 @@ class AwsIamCollector(BaseCollector):
             summary = self._get_account_summary()
             mfa_enabled = bool(summary.get("AccountMFAEnabled", 0) == 1)
             status = CheckStatus.PASS if mfa_enabled else CheckStatus.FAIL
-            reason = "Root MFA is enabled" if mfa_enabled else "Root account does not have MFA enabled"
+            reason = (
+                "Root MFA is enabled" if mfa_enabled else "Root account does not have MFA enabled"
+            )
             return self.make_item(
                 check_id="aws-iam-root-mfa",
                 title="Root Account Multi-Factor Authentication",
@@ -133,7 +136,9 @@ class AwsIamCollector(BaseCollector):
                             pass
 
                     if has_console:
-                        mfa_devices = self.client.list_mfa_devices(UserName=username).get("MFADevices", [])
+                        mfa_devices = self.client.list_mfa_devices(UserName=username).get(
+                            "MFADevices", []
+                        )
                         if not mfa_devices:
                             users_without_mfa.append(username)
 
@@ -187,12 +192,14 @@ class AwsIamCollector(BaseCollector):
                                 created = created.replace(tzinfo=timezone.utc)
                             age_days = (now - created).days
                             if age_days > self.key_max_age_days:
-                                stale_keys.append({
-                                    "user": username,
-                                    "access_key_id": key["AccessKeyId"],
-                                    "age_days": age_days,
-                                    "created_at": created.isoformat(),
-                                })
+                                stale_keys.append(
+                                    {
+                                        "user": username,
+                                        "access_key_id": key["AccessKeyId"],
+                                        "age_days": age_days,
+                                        "created_at": created.isoformat(),
+                                    }
+                                )
 
             status = CheckStatus.PASS if not stale_keys else CheckStatus.FAIL
             reason = (
@@ -235,13 +242,7 @@ class AwsIamCollector(BaseCollector):
             upper = policy.get("RequireUppercaseCharacters", False)
             lower = policy.get("RequireLowercaseCharacters", False)
 
-            compliant = (
-                min_len >= 14
-                and symbols
-                and numbers
-                and upper
-                and lower
-            )
+            compliant = min_len >= 14 and symbols and numbers and upper and lower
             status = CheckStatus.PASS if compliant else CheckStatus.FAIL
             deficiencies = []
             if min_len < 14:
@@ -327,16 +328,24 @@ class AwsIamCollector(BaseCollector):
                 # Check console password usage
                 if row.get("password_enabled") == "true":
                     pwd_last_used = row.get("password_last_used")
-                    if pwd_last_used and pwd_last_used not in ("no_information", "N/A", "not_supported"):
+                    if pwd_last_used and pwd_last_used not in (
+                        "no_information",
+                        "N/A",
+                        "not_supported",
+                    ):
                         try:
-                            last_used_dt = datetime.fromisoformat(pwd_last_used.replace("Z", "+00:00"))
+                            last_used_dt = datetime.fromisoformat(
+                                pwd_last_used.replace("Z", "+00:00")
+                            )
                             if (now - last_used_dt).days > self.credential_unused_days:
-                                unused_findings.append({
-                                    "user": username,
-                                    "type": "console_password",
-                                    "last_used": pwd_last_used,
-                                    "days_inactive": (now - last_used_dt).days,
-                                })
+                                unused_findings.append(
+                                    {
+                                        "user": username,
+                                        "type": "console_password",
+                                        "last_used": pwd_last_used,
+                                        "days_inactive": (now - last_used_dt).days,
+                                    }
+                                )
                         except ValueError:
                             pass
                     elif pwd_last_used in ("no_information", "N/A"):
@@ -346,12 +355,14 @@ class AwsIamCollector(BaseCollector):
                             try:
                                 created_dt = datetime.fromisoformat(created.replace("Z", "+00:00"))
                                 if (now - created_dt).days > self.credential_unused_days:
-                                    unused_findings.append({
-                                        "user": username,
-                                        "type": "console_password_never_used",
-                                        "user_creation_time": created,
-                                        "days_inactive": (now - created_dt).days,
-                                    })
+                                    unused_findings.append(
+                                        {
+                                            "user": username,
+                                            "type": "console_password_never_used",
+                                            "user_creation_time": created,
+                                            "days_inactive": (now - created_dt).days,
+                                        }
+                                    )
                             except ValueError:
                                 pass
 
@@ -362,12 +373,14 @@ class AwsIamCollector(BaseCollector):
                         try:
                             k1_dt = datetime.fromisoformat(k1_used.replace("Z", "+00:00"))
                             if (now - k1_dt).days > self.credential_unused_days:
-                                unused_findings.append({
-                                    "user": username,
-                                    "type": "access_key_1",
-                                    "last_used": k1_used,
-                                    "days_inactive": (now - k1_dt).days,
-                                })
+                                unused_findings.append(
+                                    {
+                                        "user": username,
+                                        "type": "access_key_1",
+                                        "last_used": k1_used,
+                                        "days_inactive": (now - k1_dt).days,
+                                    }
+                                )
                         except ValueError:
                             pass
                     elif k1_used in ("N/A", None):
@@ -376,12 +389,14 @@ class AwsIamCollector(BaseCollector):
                             try:
                                 rot_dt = datetime.fromisoformat(k1_rot.replace("Z", "+00:00"))
                                 if (now - rot_dt).days > self.credential_unused_days:
-                                    unused_findings.append({
-                                        "user": username,
-                                        "type": "access_key_1_never_used",
-                                        "rotated_time": k1_rot,
-                                        "days_inactive": (now - rot_dt).days,
-                                    })
+                                    unused_findings.append(
+                                        {
+                                            "user": username,
+                                            "type": "access_key_1_never_used",
+                                            "rotated_time": k1_rot,
+                                            "days_inactive": (now - rot_dt).days,
+                                        }
+                                    )
                             except ValueError:
                                 pass
 
@@ -392,12 +407,14 @@ class AwsIamCollector(BaseCollector):
                         try:
                             k2_dt = datetime.fromisoformat(k2_used.replace("Z", "+00:00"))
                             if (now - k2_dt).days > self.credential_unused_days:
-                                unused_findings.append({
-                                    "user": username,
-                                    "type": "access_key_2",
-                                    "last_used": k2_used,
-                                    "days_inactive": (now - k2_dt).days,
-                                })
+                                unused_findings.append(
+                                    {
+                                        "user": username,
+                                        "type": "access_key_2",
+                                        "last_used": k2_used,
+                                        "days_inactive": (now - k2_dt).days,
+                                    }
+                                )
                         except ValueError:
                             pass
 

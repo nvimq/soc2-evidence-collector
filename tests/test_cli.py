@@ -2,6 +2,7 @@
 
 import json
 from pathlib import Path
+
 from click.testing import CliRunner
 from moto import mock_aws
 
@@ -33,7 +34,9 @@ def test_cli_collect_sign_verify_report_pipeline(tmp_path: Path):
     report_html = tmp_path / "report.html"
 
     # 1. Keygen
-    res_keygen = runner.invoke(cli, ["keygen", "--out-key", str(priv_file), "--out-pub", str(pub_file)])
+    res_keygen = runner.invoke(
+        cli, ["keygen", "--out-key", str(priv_file), "--out-pub", str(pub_file)]
+    )
     assert res_keygen.exit_code == 0
 
     # 2. Run GitLab server
@@ -44,11 +47,16 @@ def test_cli_collect_sign_verify_report_pipeline(tmp_path: Path):
                 cli,
                 [
                     "collect",
-                    "--aws-region", "us-east-1",
-                    "--gitlab-url", gl_server.base_url,
-                    "--gitlab-project-id", "101",
-                    "--sign-key", str(priv_file),
-                    "-o", str(bundle_file),
+                    "--aws-region",
+                    "us-east-1",
+                    "--gitlab-url",
+                    gl_server.base_url,
+                    "--gitlab-project-id",
+                    "101",
+                    "--sign-key",
+                    str(priv_file),
+                    "-o",
+                    str(bundle_file),
                 ],
             )
             assert res_collect.exit_code == 0
@@ -98,8 +106,10 @@ def test_cli_standalone_sign(tmp_path: Path):
             [
                 "collect",
                 "--no-gitlab",
-                "--aws-region", "us-east-1",
-                "-o", str(bundle_file),
+                "--aws-region",
+                "us-east-1",
+                "-o",
+                str(bundle_file),
             ],
         )
 

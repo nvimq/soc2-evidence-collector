@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 from typing import Any, Dict, List, Optional
+
 import boto3
 from botocore.exceptions import ClientError
 
@@ -71,7 +72,7 @@ class AwsS3Collector(BaseCollector):
                     rules = enc.get("ServerSideEncryptionConfiguration", {}).get("Rules", [])
                     if not rules:
                         unencrypted.append(b)
-                except ClientError as ce:
+                except ClientError:
                     # ServerSideEncryptionConfigurationNotFoundError
                     unencrypted.append(b)
 
@@ -253,7 +254,9 @@ class AwsS3Collector(BaseCollector):
                         cond = stmt.get("Condition", {})
                         bool_cond = cond.get("Bool", {})
                         sec_transport = bool_cond.get("aws:SecureTransport")
-                        if effect == "Deny" and (sec_transport is False or sec_transport == "false"):
+                        if effect == "Deny" and (
+                            sec_transport is False or sec_transport == "false"
+                        ):
                             has_tls_deny = True
                             break
                 except ClientError:

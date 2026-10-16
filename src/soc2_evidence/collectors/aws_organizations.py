@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from typing import Any, Dict, List, Optional
+from typing import List, Optional
+
 import boto3
 from botocore.exceptions import ClientError
 
@@ -59,7 +60,10 @@ class AwsOrganizationsCollector(BaseCollector):
             scp_enabled_on_root = False
             for root in roots:
                 for ptype in root.get("PolicyTypes", []):
-                    if ptype.get("Type") == "SERVICE_CONTROL_POLICY" and ptype.get("Status") == "ENABLED":
+                    if (
+                        ptype.get("Type") == "SERVICE_CONTROL_POLICY"
+                        and ptype.get("Status") == "ENABLED"
+                    ):
                         scp_enabled_on_root = True
                         break
 

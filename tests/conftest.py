@@ -1,6 +1,7 @@
 """Pytest configuration and test environment isolation."""
 
 import os
+
 import pytest
 
 # Ensure dummy credentials for boto3 so tests NEVER touch real AWS

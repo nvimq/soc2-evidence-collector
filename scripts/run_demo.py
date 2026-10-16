@@ -22,7 +22,7 @@ from soc2_evidence.server.moto_runner import SeededMotoServer
 
 
 def print_banner(text: str) -> None:
-    print(f"\n{'='*70}\n{text}\n{'='*70}")
+    print(f"\n{'=' * 70}\n{text}\n{'=' * 70}")
 
 
 def main() -> int:
@@ -47,7 +47,9 @@ def main() -> int:
     with SeededMotoServer() as moto_server:
         print(f"[+] Moto AWS server running on {moto_server.endpoint_url}")
         print("    Seeded IAM: Root MFA active, Alice (MFA), Bob (No MFA - intentional failure)")
-        print("    Seeded S3: prod-data-archive (compliant), dev-public-assets (unencrypted/public - failure)")
+        print(
+            "    Seeded S3: prod-data-archive (compliant), dev-public-assets (unencrypted/public - failure)"
+        )
         print("    Seeded CloudTrail: secops-audit-trail (multi-region, validated, KMS)")
         print("    Seeded Config: default recorder active with delivery channel")
 
@@ -71,11 +73,16 @@ def main() -> int:
                 cli,
                 [
                     "collect",
-                    "--aws-endpoint-url", moto_server.endpoint_url,
-                    "--aws-region", "us-east-1",
-                    "--gitlab-url", gitlab_server.base_url,
-                    "--gitlab-project-id", "101",
-                    "-o", str(bundle_path),
+                    "--aws-endpoint-url",
+                    moto_server.endpoint_url,
+                    "--aws-region",
+                    "us-east-1",
+                    "--gitlab-url",
+                    gitlab_server.base_url,
+                    "--gitlab-project-id",
+                    "101",
+                    "-o",
+                    str(bundle_path),
                 ],
             )
             print(res_collect.output.strip())
@@ -89,8 +96,10 @@ def main() -> int:
                 [
                     "sign",
                     str(bundle_path),
-                    "--key", str(priv_key_path),
-                    "-o", str(signed_bundle_path),
+                    "--key",
+                    str(priv_key_path),
+                    "-o",
+                    str(signed_bundle_path),
                 ],
             )
             print(res_sign.output.strip())
@@ -114,7 +123,9 @@ def main() -> int:
             # Find the failing IAM check for Bob and illegally tamper it to PASS
             for item in bundle_data["items"]:
                 if item["id"] == "aws-iam-user-mfa":
-                    print(f"[*] Tampering check '{item['id']}': changing status '{item['status']}' -> 'pass'")
+                    print(
+                        f"[*] Tampering check '{item['id']}': changing status '{item['status']}' -> 'pass'"
+                    )
                     item["status"] = "pass"
                     item["observed_data"]["users_without_mfa"] = []
                     item["reason"] = "Tampered fraudulent status: all users have MFA"
@@ -131,7 +142,9 @@ def main() -> int:
             if res_tamper.exit_code != 0:
                 print("[+] SUCCESS: Tamper was successfully detected and rejected!")
             else:
-                print("[!] ERROR: Tampered bundle unexpectedly passed verification!", file=sys.stderr)
+                print(
+                    "[!] ERROR: Tampered bundle unexpectedly passed verification!", file=sys.stderr
+                )
                 return 1
 
             print_banner("7. Generating Human-Readable Audit Reports (Markdown & HTML)")
@@ -140,8 +153,10 @@ def main() -> int:
                 [
                     "report",
                     str(signed_bundle_path),
-                    "-o", str(report_md_path),
-                    "--html", str(report_html_path),
+                    "-o",
+                    str(report_md_path),
+                    "--html",
+                    str(report_html_path),
                 ],
             )
             print(res_report.output.strip())
@@ -162,13 +177,15 @@ def main() -> int:
             print_banner("8. Evaluated Checks & Compliance Summary Table")
             raw_bundle = json.loads(signed_bundle_path.read_text())
             print(f"{'STATUS':<8} | {'CONTROL':<8} | {'CHECK ID':<34} | {'TITLE'}")
-            print(f"{'-'*8}-+-{'-'*8}-+-{'-'*34}-+-{'-'*30}")
+            print(f"{'-' * 8}-+-{'-' * 8}-+-{'-' * 34}-+-{'-' * 30}")
             for it in raw_bundle["items"]:
                 status_str = it["status"].upper()
-                print(f"{status_str:<8} | {it['framework_control']:<8} | {it['id']:<34} | {it['title']}")
+                print(
+                    f"{status_str:<8} | {it['framework_control']:<8} | {it['id']:<34} | {it['title']}"
+                )
 
             summary = raw_bundle["summary"]
-            print(f"{'-'*8}-+-{'-'*8}-+-{'-'*34}-+-{'-'*30}")
+            print(f"{'-' * 8}-+-{'-' * 8}-+-{'-' * 34}-+-{'-' * 30}")
             print(
                 f"TOTAL: {summary['total']} | "
                 f"PASSED: {summary['passed']} | "

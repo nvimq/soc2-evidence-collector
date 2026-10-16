@@ -3,12 +3,12 @@
 from __future__ import annotations
 
 import json
-import os
 import sys
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import List, Optional
+
 import click
 
 from soc2_evidence import __version__
@@ -26,7 +26,7 @@ from soc2_evidence.crypto import (
     sign_bundle,
     verify_bundle,
 )
-from soc2_evidence.models import CheckItem, CheckStatus, EvidenceBundle
+from soc2_evidence.models import CheckItem, EvidenceBundle
 from soc2_evidence.reporter import ReportGenerator
 
 
@@ -40,13 +40,46 @@ def cli() -> None:
 @cli.command()
 @click.option("--aws/--no-aws", default=True, help="Enable AWS evidence collection.")
 @click.option("--gitlab/--no-gitlab", default=True, help="Enable GitLab evidence collection.")
-@click.option("--aws-endpoint-url", envvar="AWS_ENDPOINT_URL", default=None, help="Custom AWS endpoint URL (e.g. for local Moto).")
-@click.option("--aws-region", envvar="AWS_REGION", default="us-east-1", help="AWS region (default: us-east-1).")
-@click.option("--gitlab-url", envvar="GITLAB_URL", default=None, help="GitLab instance URL (default: https://gitlab.com).")
-@click.option("--gitlab-token", envvar="GITLAB_TOKEN", default=None, help="GitLab private access token.")
-@click.option("--gitlab-project-id", envvar="GITLAB_PROJECT_ID", default="101", help="Target GitLab project ID or path.")
-@click.option("--sign-key", type=click.Path(exists=True, dir_okay=False), default=None, help="Optional Ed25519 private key PEM to sign bundle immediately.")
-@click.option("-o", "--output", type=click.Path(dir_okay=False), default="bundle.json", help="Path to write output evidence bundle JSON.")
+@click.option(
+    "--aws-endpoint-url",
+    envvar="AWS_ENDPOINT_URL",
+    default=None,
+    help="Custom AWS endpoint URL (e.g. for local Moto).",
+)
+@click.option(
+    "--aws-region",
+    envvar="AWS_REGION",
+    default="us-east-1",
+    help="AWS region (default: us-east-1).",
+)
+@click.option(
+    "--gitlab-url",
+    envvar="GITLAB_URL",
+    default=None,
+    help="GitLab instance URL (default: https://gitlab.com).",
+)
+@click.option(
+    "--gitlab-token", envvar="GITLAB_TOKEN", default=None, help="GitLab private access token."
+)
+@click.option(
+    "--gitlab-project-id",
+    envvar="GITLAB_PROJECT_ID",
+    default="101",
+    help="Target GitLab project ID or path.",
+)
+@click.option(
+    "--sign-key",
+    type=click.Path(exists=True, dir_okay=False),
+    default=None,
+    help="Optional Ed25519 private key PEM to sign bundle immediately.",
+)
+@click.option(
+    "-o",
+    "--output",
+    type=click.Path(dir_okay=False),
+    default="bundle.json",
+    help="Path to write output evidence bundle JSON.",
+)
 def collect(
     aws: bool,
     gitlab: bool,
@@ -80,20 +113,28 @@ def collect(
             s3_collector = AwsS3Collector(endpoint_url=aws_endpoint_url, region_name=aws_region)
             items.extend(s3_collector.collect())
 
-            ct_collector = AwsCloudTrailCollector(endpoint_url=aws_endpoint_url, region_name=aws_region)
+            ct_collector = AwsCloudTrailCollector(
+                endpoint_url=aws_endpoint_url, region_name=aws_region
+            )
             items.extend(ct_collector.collect())
 
-            cfg_collector = AwsConfigCollector(endpoint_url=aws_endpoint_url, region_name=aws_region)
+            cfg_collector = AwsConfigCollector(
+                endpoint_url=aws_endpoint_url, region_name=aws_region
+            )
             items.extend(cfg_collector.collect())
 
-            org_collector = AwsOrganizationsCollector(endpoint_url=aws_endpoint_url, region_name=aws_region)
+            org_collector = AwsOrganizationsCollector(
+                endpoint_url=aws_endpoint_url, region_name=aws_region
+            )
             items.extend(org_collector.collect())
         except Exception as exc:
             click.echo(f"[!] Warning: Error during AWS collection: {exc}", err=True)
 
     if gitlab:
         target_url = gitlab_url or "https://gitlab.com"
-        click.echo(f"[*] Collecting GitLab evidence (target: {target_url}, project: {gitlab_project_id})...")
+        click.echo(
+            f"[*] Collecting GitLab evidence (target: {target_url}, project: {gitlab_project_id})..."
+        )
         environment["gitlab_url"] = target_url
         environment["gitlab_project_id"] = str(gitlab_project_id)
 
@@ -128,19 +169,33 @@ def collect(
 
     s = bundle.summary
     click.echo(f"[+] Successfully generated evidence bundle: {out_path} ({len(items)} checks)")
-    click.echo(f"    Summary: {s.passed} passed, {s.failed} failed, {s.not_collectable} skipped, {s.error} errors")
+    click.echo(
+        f"    Summary: {s.passed} passed, {s.failed} failed, {s.not_collectable} skipped, {s.error} errors"
+    )
     if bundle.signature:
-        click.echo(f"    Signed with Ed25519 (fingerprint: {bundle.signature.public_key_fingerprint[:16]}...)")
+        click.echo(
+            f"    Signed with Ed25519 (fingerprint: {bundle.signature.public_key_fingerprint[:16]}...)"
+        )
     else:
         click.echo("    Note: Bundle is unsigned. Use 'soc2-evidence sign' to sign.")
 
 
 @cli.command()
-@click.option("--out-key", type=click.Path(dir_okay=False), default="ed25519_key.pem", help="Path to write private key PEM.")
-@click.option("--out-pub", type=click.Path(dir_okay=False), default="ed25519_pub.pem", help="Path to write public key PEM.")
+@click.option(
+    "--out-key",
+    type=click.Path(dir_okay=False),
+    default="ed25519_key.pem",
+    help="Path to write private key PEM.",
+)
+@click.option(
+    "--out-pub",
+    type=click.Path(dir_okay=False),
+    default="ed25519_pub.pem",
+    help="Path to write public key PEM.",
+)
 def keygen(out_key: str, out_pub: str) -> None:
     """Generate a fresh Ed25519 signing keypair in PEM format."""
-    click.echo(f"[*] Generating Ed25519 keypair...")
+    click.echo("[*] Generating Ed25519 keypair...")
     priv_path = Path(out_key)
     pub_path = Path(out_pub)
 
@@ -154,8 +209,22 @@ def keygen(out_key: str, out_pub: str) -> None:
 
 @cli.command()
 @click.argument("bundle_path", type=click.Path(exists=True, dir_okay=False))
-@click.option("-k", "--key", "key_path", required=True, type=click.Path(exists=True, dir_okay=False), help="Path to Ed25519 private key PEM.")
-@click.option("-o", "--out", "out_path", type=click.Path(dir_okay=False), default=None, help="Output path (default: overwrite input bundle).")
+@click.option(
+    "-k",
+    "--key",
+    "key_path",
+    required=True,
+    type=click.Path(exists=True, dir_okay=False),
+    help="Path to Ed25519 private key PEM.",
+)
+@click.option(
+    "-o",
+    "--out",
+    "out_path",
+    type=click.Path(dir_okay=False),
+    default=None,
+    help="Output path (default: overwrite input bundle).",
+)
 def sign(bundle_path: str, key_path: str, out_path: Optional[str]) -> None:
     """Sign an existing evidence bundle with an Ed25519 private key."""
     raw = Path(bundle_path).read_text()
@@ -175,7 +244,14 @@ def sign(bundle_path: str, key_path: str, out_path: Optional[str]) -> None:
 
 @cli.command()
 @click.argument("bundle_path", type=click.Path(exists=True, dir_okay=False))
-@click.option("-p", "--pubkey", "pubkey_path", required=True, type=click.Path(exists=True, dir_okay=False), help="Path to Ed25519 public key PEM.")
+@click.option(
+    "-p",
+    "--pubkey",
+    "pubkey_path",
+    required=True,
+    type=click.Path(exists=True, dir_okay=False),
+    help="Path to Ed25519 public key PEM.",
+)
 def verify(bundle_path: str, pubkey_path: str) -> None:
     """Verify evidence bundle integrity and Ed25519 signature."""
     try:

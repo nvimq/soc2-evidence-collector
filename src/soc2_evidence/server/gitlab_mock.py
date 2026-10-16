@@ -6,7 +6,7 @@ import json
 import threading
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
-from typing import Any, Dict, Optional
+from typing import Any, Optional
 from urllib.parse import urlparse
 
 
@@ -47,16 +47,28 @@ class GitLabFixtureHandler(BaseHTTPRequestHandler):
         # Route matching based on project ID or slug
         # Project 101 or platform-infrastructure -> compliant
         # Project 102 or legacy-unprotected-app -> non-compliant
-        is_non_compliant = ("102" in path or "legacy-unprotected-app" in path)
+        is_non_compliant = "102" in path or "legacy-unprotected-app" in path
 
         if path.endswith("/approvals"):
-            fixture = "non_compliant_approvals.json" if is_non_compliant else "compliant_approvals.json"
+            fixture = (
+                "non_compliant_approvals.json" if is_non_compliant else "compliant_approvals.json"
+            )
         elif path.endswith("/protected_branches"):
-            fixture = "non_compliant_protected_branches.json" if is_non_compliant else "compliant_protected_branches.json"
+            fixture = (
+                "non_compliant_protected_branches.json"
+                if is_non_compliant
+                else "compliant_protected_branches.json"
+            )
         elif path.endswith("/variables"):
-            fixture = "non_compliant_variables.json" if is_non_compliant else "compliant_variables.json"
+            fixture = (
+                "non_compliant_variables.json" if is_non_compliant else "compliant_variables.json"
+            )
         elif path.endswith("/job_token_scope"):
-            fixture = "non_compliant_job_token_scope.json" if is_non_compliant else "compliant_job_token_scope.json"
+            fixture = (
+                "non_compliant_job_token_scope.json"
+                if is_non_compliant
+                else "compliant_job_token_scope.json"
+            )
         elif "/projects/" in path:
             fixture = "non_compliant_project.json" if is_non_compliant else "compliant_project.json"
         else:

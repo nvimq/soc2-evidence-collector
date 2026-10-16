@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from typing import Any, Dict, List, Optional
+from typing import List, Optional
+
 import boto3
 from botocore.exceptions import ClientError
 
@@ -36,7 +37,9 @@ class AwsConfigCollector(BaseCollector):
     def check_recorder_active(self) -> CheckItem:
         """SOC 2 CC7.1: Verify AWS Config configuration recorder and delivery channel are active."""
         try:
-            recorders = self.client.describe_configuration_recorders().get("ConfigurationRecorders", [])
+            recorders = self.client.describe_configuration_recorders().get(
+                "ConfigurationRecorders", []
+            )
             if not recorders:
                 return self.make_item(
                     check_id="aws-config-recorder-active",

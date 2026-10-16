@@ -3,7 +3,8 @@
 from __future__ import annotations
 
 import os
-from typing import Any, Dict, List, Optional
+from typing import List, Optional, Union
+
 import httpx
 
 from soc2_evidence.collectors.base import BaseCollector
@@ -66,12 +67,14 @@ class GitLabCollector(BaseCollector):
             reset_on_push = data.get("reset_approvals_on_push", False)
             no_overrides = data.get("disable_overriding_approvers_per_merge_request", False)
 
-            compliant = (approvals_before_merge >= 1 and reset_on_push and no_overrides)
+            compliant = approvals_before_merge >= 1 and reset_on_push and no_overrides
             status = CheckStatus.PASS if compliant else CheckStatus.FAIL
 
             deficiencies = []
             if approvals_before_merge < 1:
-                deficiencies.append(f"approvals_before_merge={approvals_before_merge} (min 1 required)")
+                deficiencies.append(
+                    f"approvals_before_merge={approvals_before_merge} (min 1 required)"
+                )
             if not reset_on_push:
                 deficiencies.append("reset_approvals_on_push is disabled")
             if not no_overrides:
@@ -130,7 +133,6 @@ class GitLabCollector(BaseCollector):
             # Check if default/main branch is protected without force push
             main_protected = False
             force_push_allowed = False
-            unprotected_branches = []
 
             for b in branches:
                 name = b.get("name")
@@ -183,7 +185,9 @@ class GitLabCollector(BaseCollector):
                 project = resp.json()
 
             pipe_succeeds = project.get("only_allow_merge_if_pipeline_succeeds", False)
-            discussions_resolved = project.get("only_allow_merge_if_all_discussions_are_resolved", False)
+            discussions_resolved = project.get(
+                "only_allow_merge_if_all_discussions_are_resolved", False
+            )
 
             compliant = bool(pipe_succeeds and discussions_resolved)
             status = CheckStatus.PASS if compliant else CheckStatus.FAIL

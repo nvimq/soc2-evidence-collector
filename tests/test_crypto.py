@@ -1,13 +1,15 @@
 """Tests for cryptographic key generation, bundle signing, and tamper detection."""
 
 import copy
-import pytest
 from pathlib import Path
+
+import pytest
+
 from soc2_evidence.crypto import (
     generate_keypair,
+    get_public_key_fingerprint,
     load_private_key,
     load_public_key,
-    get_public_key_fingerprint,
     sign_bundle,
     verify_bundle,
 )
@@ -58,6 +60,7 @@ def test_keypair_generation_and_loading(tmp_path: Path):
     assert pub_file.exists()
 
     loaded_priv = load_private_key(priv_file)
+    assert loaded_priv is not None
     loaded_pub = load_public_key(pub_file)
 
     assert get_public_key_fingerprint(pub_key) == get_public_key_fingerprint(loaded_pub)
@@ -151,7 +154,9 @@ def test_tamper_detection_in_signature_bytes(sample_bundle: EvidenceBundle, tmp_
     assert "signature verification failed" in msg or "Malformed" in msg
 
 
-def test_verification_fails_with_different_public_key(sample_bundle: EvidenceBundle, tmp_path: Path):
+def test_verification_fails_with_different_public_key(
+    sample_bundle: EvidenceBundle, tmp_path: Path
+):
     """Verifying with a different public key must fail."""
     priv1, pub1 = generate_keypair(tmp_path / "k1.pem", tmp_path / "p1.pem")
     priv2, pub2 = generate_keypair(tmp_path / "k2.pem", tmp_path / "p2.pem")

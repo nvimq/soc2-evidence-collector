@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 import socket
-from typing import Dict, Tuple
+
 import boto3
 from moto.iam import iam_backends
 from moto.server import ThreadedMotoServer
