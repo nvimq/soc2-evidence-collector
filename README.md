@@ -1,6 +1,6 @@
 # SOC 2 Continuous Compliance Evidence Collector
 
-> Reference implementation, not client code. Built with an AI assistant, reviewed by the author.
+> Reference implementation, not client code.
 
 Automates continuous SOC 2 evidence collection across AWS and GitLab environments with deterministic canonical JSON serialization, two-tier SHA-256 digest trees, and Ed25519 asymmetric cryptographic signing to eliminate reliance on manual screenshots and spreadsheets.
 
@@ -199,4 +199,4 @@ soc2-evidence-collector/
 
 This project is licensed under the MIT License. See [LICENSE](LICENSE) for details.
 
-Reference implementation, not client code. Built with an AI assistant, reviewed by the author.
+Reference implementation, not client code.
