@@ -62,14 +62,10 @@ Run prerequisite validation with:
 make prereqs
 ```
 
-Prerequisites checked by `scripts/check-prereqs.sh`:
-- Python 3.11+
-- `uv` (recommended) or `pip`
-- `ruff`
-- `yamllint`
-- `shellcheck`
-- `actionlint`
-- `gitleaks`
+Each target checks only what it uses (`scripts/check-prereqs.sh lint|test|demo|scan`):
+- `make lint`: `ruff`, `yamllint`, `shellcheck`, `actionlint`
+- `make test` and `make demo`: Python 3.11+, and `uv` (recommended) or `pip`
+- `make verify`: `gitleaks` in addition to the test tools
 
 ### Running the Demo
 
@@ -172,7 +168,7 @@ soc2-evidence-collector/
 | Command | Result | Date |
 | :--- | :--- | :--- |
 | `make clean` | Cleaned caches, .venv, coverage files, and runtime outputs | 2026-10-17 |
-| `make prereqs` | All 7 prerequisite tools verified (python3, uv, ruff, yamllint, shellcheck, actionlint, gitleaks) | 2026-10-17 |
+| `make prereqs` (profile all) | All 7 prerequisite tools verified (python3, uv, ruff, yamllint, shellcheck, actionlint, gitleaks) | 2026-10-17 |
 | `make demo` | Evaluated 21 checks (15 passed, 5 failed, 1 not_collectable), verified signature and tamper detection | 2026-10-17 |
 | `make test` | 50 passed in 9.53s, 86% total coverage (`pytest --cov=src/soc2_evidence`) | 2026-10-17 |
 | `make lint` | ruff check passed, ruff format --check passed, yamllint passed, shellcheck passed, actionlint passed | 2026-10-17 |

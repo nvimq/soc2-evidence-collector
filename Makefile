@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help prereqs venv install test demo lint clean verify
+.PHONY: help prereqs prereqs-lint prereqs-test prereqs-demo prereqs-scan venv install test demo lint clean verify
 
 PYTHON ?= .venv/bin/python
 PIP ?= .venv/bin/pip
@@ -8,8 +8,11 @@ UV ?= $(shell command -v uv 2>/dev/null)
 help: ## Show this help message
 	@grep -E '^[a-zA-Z0-9_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "%s - %s\n", $$1, $$2}'
 
-prereqs: ## Check required development tools and prerequisites
-	@bash scripts/check-prereqs.sh
+prereqs: ## Check every tool used by lint, test, demo and the gitleaks scan
+	@bash scripts/check-prereqs.sh all
+
+prereqs-lint prereqs-test prereqs-demo prereqs-scan: prereqs-%:
+	@bash scripts/check-prereqs.sh $*
 
 venv: ## Create virtual environment and install package with test dependencies
 	@if [ ! -d ".venv" ]; then \
@@ -31,13 +34,13 @@ venv: ## Create virtual environment and install package with test dependencies
 
 install: venv ## Alias for venv
 
-test: prereqs venv ## Run unit and integration tests with pytest and coverage
+test: prereqs-test venv ## Run unit and integration tests with pytest and coverage
 	$(PYTHON) -m pytest tests/ --cov=src/soc2_evidence --cov-report=term-missing --cov-report=xml:coverage.xml
 
-demo: prereqs venv ## Run end-to-end demo (use REFRESH_EXAMPLES=1 to refresh tracked examples/)
+demo: prereqs-demo venv ## Run end-to-end demo (use REFRESH_EXAMPLES=1 to refresh tracked examples/)
 	$(PYTHON) scripts/run_demo.py
 
-lint: ## Run linters (ruff, ruff format, yamllint, shellcheck, actionlint)
+lint: prereqs-lint ## Run linters (ruff, ruff format, yamllint, shellcheck, actionlint)
 	ruff check .
 	ruff format --check .
 	yamllint .
@@ -49,7 +52,7 @@ clean: ## Remove virtual environment, caches, runtime outputs, and temporary tes
 	find . -type d -name "__pycache__" -exec rm -rf {} +
 	find . -type f -name "*.py[co]" -delete
 
-verify: prereqs venv ## Verify gitleaks and run tests
+verify: prereqs-scan prereqs-test venv ## Verify gitleaks and run tests
 	gitleaks detect --source . --no-banner
 	gitleaks detect --source . --no-git --no-banner
 	$(PYTHON) -m pytest tests/
